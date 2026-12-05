@@ -386,7 +386,7 @@ function settingsPage(){
   u.available&&!u.restartReady?node("div",{class:"update-available"},
    node("div",{class:"update-caption",text:"New version available"}),
    node("strong",{text:u.latestVersion||"New release"}),
-   node("p",{text:"An official Zero1Local Desktop release is ready to install on this computer."})
+   node("p",{text:"An official Zero1Desktop release is ready to install on this computer."})
   ):null,
   (u.checking||u.installing)?node("div",{class:"update-progress",role:"status"},
    node("span",{class:"loading-dot","aria-hidden":"true"}),
@@ -414,7 +414,7 @@ function settingsPage(){
     node("div",{class:"hint",text:"Use your operating system theme or choose a fixed appearance."})),choices
   )),
   section("About",node("div",{class:"settings-about"},
-   node("strong",{text:"Zero1Local Desktop"}),
+   node("strong",{text:"Zero1Desktop"}),
    node("p",{text:"A Gigabyte Grove project for managing Zero1Local appliances."}),
    node("p",{class:"hint",text:"Desktop updates never update your NAS appliances or change their shares, files, or administrator credentials."})
   ))
@@ -459,7 +459,7 @@ function credentialDialog(id="",address=""){
      "Your computer securely saves this NAS username and password so you can reconnect automatically. The NAS may still ask for a two-factor code.":
      "This computer cannot securely save a NAS sign-in right now. You can still sign in for the current session."}))
   ),
-  node("p",{class:"hint",text:"Each NAS has its own sign-in. NAS passwords are never written to Zero1Local Desktop settings. Windows SMB share credentials are managed separately by Windows."}),
+  node("p",{class:"hint",text:"Each NAS has its own sign-in. NAS passwords are never written to Zero1Desktop settings. Windows SMB share credentials are managed separately by Windows."}),
   node("p",{class:"signin-error",id:"signin-error","aria-live":"assertive"})
  );
  const username=content.querySelector("#admin-username"),password=content.querySelector("#admin-password");
@@ -511,7 +511,7 @@ async function pollUpdater(){
 async function installDesktopUpdate(){
  if(!S.updater.available||S.updater.installing)return;
  const current=S.updater.version||"current version",next=S.updater.latestVersion||"new version";
- dialog("Install Zero1Local Desktop "+next+"?",node("div",{},
+ dialog("Install Zero1Desktop "+next+"?",node("div",{},
   node("p",{text:"Update this computer from "+current+" to "+next+"? The app will download and verify the official GitHub release."}),
   node("p",{class:"hint",text:S.updater.installMode==="debian"?
    "Your operating system will ask for administrator approval before installing. You will restart Desktop when installation completes. No NAS appliance is modified.":
@@ -521,12 +521,12 @@ async function installDesktopUpdate(){
  },"Install update");
 }
 async function restartDesktopUpdate(){
- await task(async()=>{await request("/api/updates/restart",{});flash("Restarting Zero1Local Desktop…")});
+ await task(async()=>{await request("/api/updates/restart",{});flash("Restarting Zero1Desktop…")});
 }
 async function openReleases(){
  await task(async()=>{
   await request("/api/updates/releases",{});
-  flash("Opening Zero1Local Desktop release downloads");
+  flash("Opening Zero1Desktop release downloads");
  });
 }
 async function discover(){await task(async()=>{

@@ -91,7 +91,7 @@ test("an available release exposes an explicit Install update action",async()=>{
 test("Debian upgrade completion offers restart, not another download",async()=>{
  const view=await showSettings(status({
   phase:"restart",available:false,restartReady:true,
-  message:"Update installed. Restart Zero1Local Desktop."
+  message:"Update installed. Restart Zero1Desktop."
  }));
  assert.ok(view.buttons.some(n=>n.textContent==="Restart Desktop now"&&!n.disabled));
  assert.ok(!view.buttons.some(n=>n.textContent==="Download verified .deb"));

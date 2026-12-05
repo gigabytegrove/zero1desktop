@@ -140,7 +140,7 @@ func configureUpdater(app *application.App) (func(context.Context) error, string
 		return nil, "", fmt.Errorf("initialize Wails updater: %w", err)
 	}
 	return func(ctx context.Context) error {
-		log.Printf("Zero1Local Desktop: checking GitHub Releases for updates (installed %s)", currentVersion)
+		log.Printf("Zero1Desktop: checking GitHub Releases for updates (installed %s)", currentVersion)
 		return app.Updater.CheckAndInstall(ctx)
 	}, "", nil
 }

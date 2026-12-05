@@ -108,7 +108,7 @@ func validateDebianUpgrade(ctx context.Context, filename, releaseVersion string)
 // No sudo password is ever handled by this application.
 func installNativeDebianPackage(ctx context.Context, filename, releaseVersion string) error {
 	if !nativeDebianInstall() {
-		return errors.New("this Zero1Local Desktop installation is not managed by Debian")
+		return errors.New("this Zero1Desktop installation is not managed by Debian")
 	}
 	if err := validateDebianUpgrade(ctx, filename, releaseVersion); err != nil {
 		return err

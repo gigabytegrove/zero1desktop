@@ -58,7 +58,7 @@ func run() error {
     if window!=nil{window.Show();window.Focus()}
    },
   },
-  Name:"Zero1Local Desktop", Description:"Zero1Local multi-appliance desktop companion",
+  Name:"Zero1Desktop", Description:"Multi-appliance NAS management",
   Mac:application.MacOptions{ApplicationShouldTerminateAfterLastWindowClosed:false},
  })
  checkForUpdates, unavailable, err := configureUpdater(app)
@@ -69,7 +69,7 @@ func run() error {
   svc.ConfigureUpdateRestart(func()error{return scheduleDesktopRestart(app)})
  }
  window=app.Window.NewWithOptions(application.WebviewWindowOptions{
-  Name:"desktop-workspace", Title:"Zero1Local Desktop",
+  Name:"desktop-workspace", Title:"Zero1Desktop",
   Width:1320,Height:800,MinWidth:860,MinHeight:560,
   BackgroundColour:application.NewRGB(242,245,248),
   URL:localURL,
@@ -80,15 +80,15 @@ func run() error {
  if art,err:=companion.BrandLightPNG();err==nil {
   if icon,err:=squareIcon(art);err==nil{tray.SetIcon(icon)}
  }
- tray.SetTooltip("Zero1Local Desktop")
+ tray.SetTooltip("Zero1Desktop")
  menu:=app.Menu.New()
- menu.Add("Open Zero1Local Desktop").OnClick(func(_ *application.Context){window.Show();window.Focus()})
+ menu.Add("Open Zero1Desktop").OnClick(func(_ *application.Context){window.Show();window.Focus()})
  menu.Add("Check for updates…").OnClick(func(_ *application.Context){
   if err := svc.StartUpdateCheck(); err != nil { log.Printf("update request: %v", err) }
  })
  menu.Add("Hide window").OnClick(func(_ *application.Context){window.Hide()})
  menu.AddSeparator()
- menu.Add("Quit Zero1Local Desktop").OnClick(func(_ *application.Context){app.Quit()})
+ menu.Add("Quit Zero1Desktop").OnClick(func(_ *application.Context){app.Quit()})
  tray.SetMenu(menu)
  tray.OnClick(func(){window.Show();window.Focus()})
  window.Show()

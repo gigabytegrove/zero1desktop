@@ -214,7 +214,7 @@ func (s *Server) StartUpdateInstall() error {
 			s.updates.state.Available = false
 			s.updates.state.RestartReady = true
 			s.updates.state.Phase = "restart"
-			s.updates.state.Message = "Update installed. Restart Zero1Local Desktop to use the new version."
+			s.updates.state.Message = "Update installed. Restart Zero1Desktop to use the new version."
 		} else {
 			s.updates.state.Phase = "complete"
 			s.updates.state.Message = "The native updater completed. Restart if requested."

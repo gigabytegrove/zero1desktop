@@ -1,4 +1,4 @@
-# Zero1Local Desktop
+# Zero1Desktop
 
 A genuine Go/Wails native desktop companion for the existing Zero1Local NAS platform on Windows, Linux and macOS. The **original Zero1Local light/dark design**, icons and artwork are the design baseline—not a new or separately branded NAS dashboard.
 
