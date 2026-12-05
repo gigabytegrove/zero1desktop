@@ -237,7 +237,7 @@ func TestWindowsShareReconnectIsPerMapping(t *testing.T) {
 	if connected.Mapping == nil || !connected.Mapping.Reconnect {
 		t.Fatal("share reconnect flag not saved")
 	}
-	if len(runner.calls) != 1 || !slices.Contains(runner.calls[0], "/persistent:yes") {
+	if len(runner.calls) != 2 || !slices.Contains(runner.calls[0], "/persistent:yes") || runner.calls[1][0] != "powershell.exe" {
 		t.Fatalf("Windows persistent drive flag missing: %v", runner.calls)
 	}
 	if _, err := validateRequest(MountRequest{
