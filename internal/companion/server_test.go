@@ -79,3 +79,38 @@ func TestMountRequiresSavedAppliance(t *testing.T){
  _,err=svc.mount(context.Background(),MountRequest{DeviceID:"missing",Protocol:"smb",Server:"nas",Remote:"Documents"})
  if err==nil||f.calls!=0{t.Fatal("unknown appliance dispatched OS command")}
 }
+
+func TestMappingConflictsAcrossAppliances(t *testing.T) {
+ for _,c:=range []struct{
+  name,platform string
+  req MountRequest
+  saved Mapping
+  want bool
+ }{
+  {"windows case-insensitive target","windows",MountRequest{Target:"Z:"},Mapping{Target:"z:"},true},
+  {"linux cross-protocol target","linux",MountRequest{Protocol:"nfs",Target:"/mnt/docs"},Mapping{Protocol:"smb",Target:"/mnt/docs"},true},
+  {"different linux targets","linux",MountRequest{Target:"/mnt/docs"},Mapping{Target:"/mnt/media"},false},
+  {"duplicate desktop SMB URI","linux",MountRequest{Protocol:"smb",Server:"NAS",Remote:"Docs"},Mapping{Protocol:"smb",Server:"nas",Remote:"docs",DeviceID:"other"},true},
+  {"different desktop SMB host","linux",MountRequest{Protocol:"smb",Server:"nas1",Remote:"Docs"},Mapping{Protocol:"smb",Server:"nas2",Remote:"Docs"},false},
+  {"same Windows share distinct drive letters","windows",MountRequest{Protocol:"smb",Server:"nas",Remote:"Docs",Target:"Y:"},Mapping{Protocol:"smb",Server:"nas",Remote:"Docs",Target:"Z:"},false},
+ } {t.Run(c.name,func(t *testing.T){if got:=mappingConflict(c.req,c.saved,c.platform);got!=c.want{t.Fatalf("got %v want %v",got,c.want)}})}
+}
+func TestConcurrentMountCannotDuplicateDesktopVolume(t *testing.T){
+ svc,err:=New(tempStore(t),nil);if err!=nil{t.Fatal(err)}
+ svc.goos="linux"
+ f:=&runnerFake{};svc.runner=f
+ if err:=svc.store.Update(func(c *Config)error{
+  c.Devices=append(c.Devices,InstalledDevice{ID:"a"},InstalledDevice{ID:"b"});return nil
+ });err!=nil{t.Fatal(err)}
+ start:=make(chan struct{})
+ results:=make(chan error,2)
+ for _,id:=range []string{"a","b"}{go func(id string){
+  <-start
+  _,err:=svc.mount(context.Background(),MountRequest{DeviceID:id,Protocol:"smb",Server:"nas",Remote:"Docs"})
+  results<-err
+ }(id)}
+ close(start)
+ first,second:=<-results,<-results
+ if (first==nil)==(second==nil){t.Fatalf("expected one accepted request and one rejection: %v / %v",first,second)}
+ if f.calls!=1||len(svc.store.Snapshot().Mappings)!=1{t.Fatal("duplicate native operation or mapping record")}
+}

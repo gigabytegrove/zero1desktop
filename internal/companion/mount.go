@@ -95,13 +95,27 @@ func validateUnixMountPath(target string)error{
  return nil
 }
 func smbURI(server,share string)string{return "smb://"+server+"/"+url.PathEscape(share)}
+// Conflicts are evaluated across all registered appliances, not just the
+// selected NAS. Desktop-volume SMB mounts have no explicit local target.
+func mappingConflict(req MountRequest, saved Mapping, goos string) bool {
+ if req.Target!="" && saved.Target!="" {
+  if goos=="windows" && strings.EqualFold(req.Target,saved.Target) {return true}
+  if goos!="windows" && req.Target==saved.Target {return true}
+ }
+ if req.Protocol!="smb" || saved.Protocol!="smb" || !strings.EqualFold(req.Server,saved.Server) || !strings.EqualFold(req.Remote,saved.Remote) {return false}
+ // Windows permits a single share to be mapped to separate free letters.
+ // GIO's desktop volume is identified by its SMB URI, not a drive letter.
+ return req.Target=="" && saved.Target==""
+}
 func(s *Server)mount(ctx context.Context,req MountRequest)(MountResult,error){
+ s.mountMu.Lock();defer s.mountMu.Unlock()
+ if err:=ctx.Err();err!=nil{return MountResult{},err}
  if _,ok:=s.store.Device(req.DeviceID);!ok{return MountResult{},errors.New("unknown appliance")}
  req,err:=validateRequest(req,s.goos)
  if err!=nil{return MountResult{},err}
  for _,m:=range s.store.Snapshot().Mappings{
-  if m.Target!=""&&m.Target==req.Target&&m.Protocol==req.Protocol{
-   return MountResult{},errors.New("target already used by another saved mapping")
+  if mappingConflict(req,m,s.goos){
+   return MountResult{},errors.New("target or desktop volume already used by another saved mapping")
   }
  }
  ctx,cancel:=context.WithTimeout(ctx,35*time.Second)
@@ -141,6 +155,8 @@ func(s *Server)mount(ctx context.Context,req MountRequest)(MountResult,error){
  return MountResult{Status:"requested",Message:"The OS accepted the mapping request. Verify the actual mount and access through your file manager; the NAS controls permissions.",Mapping:&m},nil
 }
 func(s *Server)unmount(ctx context.Context,id string)(MountResult,error){
+ s.mountMu.Lock();defer s.mountMu.Unlock()
+ if err:=ctx.Err();err!=nil{return MountResult{},err}
  var m Mapping
  found:=false
  for _,saved:=range s.store.Snapshot().Mappings{if saved.ID==id{m=saved;found=true;break}}
