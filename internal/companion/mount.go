@@ -32,6 +32,7 @@ type MountResult struct {
  Status string `json:"status"`
  Message string `json:"message"`
  Mapping *Mapping `json:"mapping,omitempty"`
+ Verification *MappingStatus `json:"verification,omitempty"`
 }
 type Runner interface {Run(context.Context,string,...string)(string,error)}
 type OSRunner struct {}
@@ -152,7 +153,8 @@ func(s *Server)mount(ctx context.Context,req MountRequest)(MountResult,error){
  if err:=s.store.Update(func(c *Config)error{c.Mappings=append(c.Mappings,m);return nil});err!=nil{
   return MountResult{},fmt.Errorf("OS mapping returned successfully but its metadata could not be saved: %w",err)
  }
- return MountResult{Status:"requested",Message:"The OS accepted the mapping request. Verify the actual mount and access through your file manager; the NAS controls permissions.",Mapping:&m},nil
+ status:=s.inspectMapping(ctx,m)
+ return MountResult{Status:"requested",Message:status.Message,Mapping:&m,Verification:&status},nil
 }
 func(s *Server)unmount(ctx context.Context,id string)(MountResult,error){
  s.mountMu.Lock();defer s.mountMu.Unlock()
@@ -161,6 +163,14 @@ func(s *Server)unmount(ctx context.Context,id string)(MountResult,error){
  found:=false
  for _,saved:=range s.store.Snapshot().Mappings{if saved.ID==id{m=saved;found=true;break}}
  if !found{return MountResult{},errors.New("unknown saved mapping")}
+ // A letter or NFS mount point may have been reassigned outside Desktop.
+ // Refuse to disconnect unless native inspection proves the saved identity.
+ if (s.goos=="windows"&&m.Protocol=="smb")||(s.goos=="linux"&&m.Protocol=="nfs"){
+  status:=s.inspectMapping(ctx,m)
+  if status.Status!="connected"&&status.Status!="disconnected"&&status.Status!="mounted"{
+   return MountResult{},errors.New(status.Message+" Disconnect the verified share in your operating system if necessary.")
+  }
+ }
  ctx,cancel:=context.WithTimeout(ctx,30*time.Second);defer cancel()
  var output string
  var err error

@@ -5,7 +5,7 @@ const rail=document.querySelector("#device-rail");
 const modal=document.querySelector("#modal");
 const modalBody=document.querySelector("#modal-body");
 const navigation=[...document.querySelectorAll("[data-nav]")];
-const S={settings:{theme:"system",devices:[],mappings:[]},platform:"linux",view:"devices",selected:"",busy:false,scan:[],inventory:null,sessions:{},live:{},liveLoading:"",liveErrors:{},fileLocation:{id:"",share:"",rel:""},updater:{supported:false,version:"development preview",channel:"beta",checking:false}};
+const S={settings:{theme:"system",devices:[],mappings:[]},platform:"linux",view:"devices",selected:"",busy:false,scan:[],inventory:null,mappingStatus:{},sessions:{},live:{},liveLoading:"",liveErrors:{},fileLocation:{id:"",share:"",rel:""},updater:{supported:false,version:"development preview",channel:"beta",checking:false}};
 
 const getDevice=id=>S.settings.devices.find(d=>d.id===id);
 const selected=()=>getDevice(S.selected);
@@ -345,15 +345,20 @@ function mountsPage(){
  if(!mappings.length)root.append(empty("⌘","No drives mapped from "+d.name,
   "Open Shared folders to connect an SMB or NFS export from this NAS.",
   button("Connect a share",()=>switchView("shares"),"btn btn-primary")));
- else root.append(section("Saved mappings from "+d.name,table(["Drive or folder","Share","Reconnect","Action"],
+ else root.append(section("Saved mappings from "+d.name,table(["Drive or folder","Share","Reconnect","Connection","Action"],
   mappings.map(m=>[
    primary(m.target||"Desktop volume",m.protocol.toUpperCase()),
    node("span",{class:"path",text:m.server+"/"+m.remote}),
    node("span",{text:m.reconnect?"Reconnect at Windows sign-in":"This session only"}),
+   node("div",{},node("span",{text:S.mappingStatus[m.id]?.message||"Not checked",role:"status"}),
+    button("Check connection",()=>checkMapping(m.id),"btn btn-quiet")),
    button("Disconnect",()=>confirmUnmount(m),"btn btn-danger")
   ]))));
  root.append(node("p",{class:"hint",text:"Mapping records do not prove a drive is currently available. Use File Explorer, Finder or your Linux file manager to confirm the connection. Share credentials are separate from NAS administrator sign-in."}));
  return root;
+}
+async function checkMapping(id){
+ await task(async()=>{S.mappingStatus[id]=await request("/api/mount/status",{id});});
 }
 function settingsPage(){
  const choices=node("select",{id:"theme"},
@@ -489,7 +494,7 @@ function forget(d){
 }
 function confirmUnmount(m){
  dialog("Disconnect share?",node("div",{},node("p",{text:"Disconnect "+m.server+"/"+m.remote+" from "+(m.target||"this computer")+"? Any open files may be affected. This will not delete NAS data."})),
- ()=>task(async()=>{const result=await request("/api/unmount",{id:m.id});await reload();flash(result.message)}),"Disconnect");
+ ()=>task(async()=>{const result=await request("/api/unmount",{id:m.id});delete S.mappingStatus[m.id];await reload();flash(result.message)}),"Disconnect");
 }
 async function checkUpdates(){
  await task(async()=>{
@@ -545,7 +550,7 @@ async function connectShare(){
   server:document.querySelector("#server").value,remote:document.querySelector("#remote").value,
   target:document.querySelector("#target").value,
   reconnect:!!document.querySelector("#share-reconnect")?.checked};
- await task(async()=>{const v=await request("/api/mount",req);await reload();S.view="mounts";flash(v.message)});
+ await task(async()=>{const v=await request("/api/mount",req);if(v.mapping&&v.verification)S.mappingStatus[v.mapping.id]=v.verification;await reload();S.view="mounts";flash(v.message)});
 }
 async function loadInventory(){
  const d=selected();if(!d)return;

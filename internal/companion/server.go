@@ -82,6 +82,7 @@ func(s *Server)Handler()http.Handler{
  m.HandleFunc("POST /api/theme",s.theme)
  m.HandleFunc("POST /api/open",s.open)
  m.HandleFunc("POST /api/mount",s.mountAPI)
+ m.HandleFunc("POST /api/mount/status",s.mappingStatusAPI)
  m.HandleFunc("POST /api/unmount",s.unmountAPI)
  m.HandleFunc("POST /api/shares",s.sharesAPI)
  m.HandleFunc("POST /api/updates/check",s.updateCheckAPI)
