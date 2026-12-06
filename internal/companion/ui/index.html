@@ -10,8 +10,8 @@
 </head><body>
 <div class="app-frame">
 <aside class="sidebar" aria-label="Primary navigation">
- <div class="side-brand"><img class="brand-light" src="/brand-light.png" alt="Zero1Local" width="176" height="42"><img class="brand-dark" src="/brand-dark.png" alt="Zero1Local" width="176" height="42"></div>
- <div class="side-product">Desktop <span class="product-tag">Companion</span></div>
+ <div class="side-brand" aria-label="Zero1Desktop"><span class="desktop-brand-mark" aria-hidden="true"><img class="brand-light" src="/brand-light.png" alt="" width="176" height="42"><img class="brand-dark" src="/brand-dark.png" alt="" width="176" height="42"></span><span class="desktop-brand-wordmark">Zero1Desktop</span></div>
+ <div class="side-product">NAS management</div>
  <div class="rail-label devices-label">Appliances</div>
  <div class="device-rail" id="device-rail"><span class="rail-empty">No appliances saved</span></div>
  <div class="rail-label">Workspace</div>
@@ -42,11 +42,11 @@
   </div>
   <button class="app-nav-item nav-settings" type="button" data-nav="settings"><span class="nav-symbol z1-icon" data-icon="settings" aria-hidden="true"></span> Settings</button>
  </nav>
- <div class="side-footer"><span class="connection-dot"></span><span>Local desktop application<small>Windows · Linux · macOS</small></span></div>
+ <div class="side-footer"><span class="connection-dot"></span><span>Local desktop application<small>Windows · Linux</small></span></div>
 </aside>
 <div class="workspace">
  <header class="topbar">
-  <div class="topbar-identity"><strong id="top-title">All NAS devices</strong><small id="top-subtitle">Zero1Local on this computer</small></div>
+  <div class="topbar-identity"><strong id="top-title">All NAS devices</strong><small id="top-subtitle">Manage your NAS devices</small></div>
   <div class="topbar-appliance" id="workspace-switcher" hidden><button class="topbar-back" id="back-to-devices" type="button">All NAS devices</button><span class="topbar-path-separator" aria-hidden="true">/</span><label for="appliance-switcher">Current appliance</label><select id="appliance-switcher" aria-label="Switch Zero1Local appliance"></select><span class="topbar-presence" id="topbar-presence" role="status">No NAS selected</span></div>
   <div class="top-actions"><button class="btn btn-quiet" id="btn-discover" type="button"><span class="z1-icon" data-icon="search" aria-hidden="true"></span> Scan network</button><button class="btn btn-primary" id="btn-add" type="button"><span class="z1-icon" data-icon="plus" aria-hidden="true"></span> Add NAS</button></div>
  </header>

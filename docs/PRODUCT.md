@@ -1,4 +1,4 @@
-# Product specification · Zero1Local Desktop
+# Product specification · Zero1Desktop
 
 ## Purpose
 A native Windows, Linux, and macOS companion that makes several Zero1Local NAS installations feel like local drives and one management workspace. It remains useful when closed to its tray/menu bar, with no always-running privileged daemon required.

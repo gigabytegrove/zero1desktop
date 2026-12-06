@@ -1,8 +1,8 @@
-# Zero1Local Desktop — binding visual parity contract
+# Zero1Desktop — binding visual parity contract
 
 ## Product identity
 
-Zero1Local Desktop is the first-party companion to Zero1Local. It must look like **the same application** as the appliance admin interface. The desktop adds operating-system interactions (tray, connected appliances, share mapping) but must not invent a second brand.
+Zero1Desktop is the first-party companion to Zero1Local. It must look like **the same application** as the appliance admin interface. The desktop adds operating-system interactions (tray, connected appliances, share mapping) but uses the Zero1Desktop product name while retaining the Zero1 family visual identity.
 
 **Source audited (2026-11-12):** private `gigabytegrove/zero1local-source/web/app.css`, specifically the later, operative application theme block beginning with `/* Zero1Local v0.1.22 Professional Interface & Experience */`, with original first-party logos under `web/assets/`. This is the canonical styling source; the earliest CSS `:root` block is overridden later. Verify parity against actual installed Zero1Local UI during acceptance.
 
@@ -35,7 +35,7 @@ Reusable CSS token definitions are in [ui/zero1local-theme.css](../ui/zero1local
 ## Styling and layout invariants
 
 - Primary typeface stack: `Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`; monospace for technical values.
-- Existing 232px application rail and 60px topbar. Light sidebar `#f8fafc`, dark sidebar `#131d27`. Original Zero1Local top-left logo sizing `176px` wide, max-height `42px`.
+- Existing 232px application rail and 60px topbar. Light sidebar `#f8fafc`, dark sidebar `#131d27`. The sidebar uses the original 01 symbol clipped to a 49×42px region and a real text Zero1Desktop wordmark. It must never display the full Zero1Local wordmark as the desktop product identity.
 - Existing active rail item: light background `#e4eef8`, foreground `#145e9f`; dark background `#1b3851`, foreground `#8dc3ef`.
 - Spacing tokens `4px`, `8px`, `12px`, `16px`, `20px`, `24px`, `32px`. Base radii `8px` and `6px`.
 - New desktop UI includes an appliance switcher and mapped drive table **within** Zero1Local's layout grammar. Avoid an unrelated cream/green theme, giant marketing hero, pill-heavy controls or a separate wallpaper-like desktop design.
@@ -53,3 +53,7 @@ Reusable CSS token definitions are in [ui/zero1local-theme.css](../ui/zero1local
 ## Current visual parity correction
 
 Reference: Zero1Local source commit `70a155184f3b046a2466a760e2f4bcf9f1084550`. Desktop now uses its actual 24px outline SVG paths (1.8px stroke) for navigation, file rows, share locations, dashboard actions, empty states and appliance identity. Theme-specific original PNG assets replace the filtered logo. Current appliance color tokens supersede the earlier table above; desktop shell dimensions and device scoping remain unchanged. No new network requests, icon dependencies or API routes. Native visual acceptance remains required.
+
+## Desktop product name (beta.11)
+
+Zero1Desktop is the visible product name in the native window, sidebar, tray, Settings and Linux application launcher. The original embedded NAS artwork is preserved byte-for-byte; the sidebar displays only its 01 symbol with the Zero1Desktop text wordmark. The historic package ID, settings directory, updater assets and repository URL remain compatibility identifiers, not product labels.

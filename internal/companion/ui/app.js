@@ -363,6 +363,10 @@ function mountsPage(){
 async function checkMapping(id){
  await task(async()=>{S.mappingStatus[id]=await request("/api/mount/status",{id});});
 }
+function updateCheckLabel(value){
+ const date=value?new Date(value):null;
+ return date&&Number.isFinite(date.getTime())&&date.getUTCFullYear()>1?"Last checked: "+date.toLocaleString():"Never checked";
+}
 function settingsPage(){
  const choices=node("select",{id:"theme"},
   ...[["system","Follow operating system"],["light","Light"],["dark","Dark"]].map(([value,text])=>node("option",{value,text}))
@@ -409,7 +413,7 @@ function settingsPage(){
     button("Check again",checkUpdates,"btn btn-quiet",busy):null,
    button("View release history",openReleases,"btn btn-quiet",busy)
   ),
-  u.lastCheck?node("p",{class:"update-last-check",text:"Last checked: "+new Date(u.lastCheck).toLocaleString()}):null,
+  node("p",{class:"update-last-check",text:updateCheckLabel(u.lastCheck)}),
   !u.supported?node("p",{class:"hint",text:u.message||"This installation cannot use the native updater."}):
    node("p",{class:"hint update-explanation",text:u.installMode==="debian"?
     "Debian updates are downloaded and verified in the app, then installed through the system package manager after your administrator approval. No manual .deb download is required.":
