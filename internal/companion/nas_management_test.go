@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+ "sync/atomic"
 )
 
 func TestManagementActionContract(t *testing.T) {
@@ -33,7 +34,7 @@ func TestManagementActionContract(t *testing.T) {
 }
 
 func TestManagementUsesNASSessionAndMutationGuard(t *testing.T) {
-	calls := 0
+	var calls atomic.Int32
 	nas := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){
 		w.Header().Set("Content-Type","application/json")
 		switch r.URL.Path {
@@ -41,7 +42,7 @@ func TestManagementUsesNASSessionAndMutationGuard(t *testing.T) {
 			http.SetCookie(w,&http.Cookie{Name:"zero1_session",Value:"session-a",Path:"/",HttpOnly:true})
 			io.WriteString(w,`{"ok":true,"username":"root","role":"administrator"}`)
 		case "/api/storage/raid1/scrub":
-			calls++
+			calls.Add(1)
 			c,err:=r.Cookie("zero1_session")
 			if err!=nil||c.Value!="session-a"||r.Method!="POST"||r.Header.Get("X-Zero1Local-Request")!="1" {t.Error("missing NAS authorization");w.WriteHeader(403);io.WriteString(w,`{"error":"denied"}`);return}
 			var p map[string]any
@@ -64,5 +65,5 @@ func TestManagementUsesNASSessionAndMutationGuard(t *testing.T) {
 	s.nasSessions["nas"]=session
 	s.nasMu.Unlock()
 	w:=nasTestRequest(t,s,"POST","/api/nas/manage",req)
-	if w.Code!=409||calls!=1 {t.Fatalf("status %d, calls %d: %s",w.Code,calls,w.Body.String())}
+	if w.Code!=409||calls.Load()!=1 {t.Fatalf("status %d, calls %d: %s",w.Code,calls.Load(),w.Body.String())}
 }

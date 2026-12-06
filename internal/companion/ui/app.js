@@ -740,11 +740,15 @@ function manageConfirm(d,title,description,operation,args={},label="Continue"){
 }
 async function runManagement(d,operation,args={}){
  if(selected()?.id!==d.id||!sessionFor(d))throw new Error("The selected appliance or session changed. Reopen this action.");
+ if(S.busy)throw new Error("Another appliance operation is in progress.");
+ S.busy=true;render();
+ try{
  const result=await request("/api/nas/manage",{id:d.id,operation,...args});
  for(const key of Object.keys(S.live))if(key.startsWith(d.id+":"))delete S.live[key];
  flash(result.already_running?"Already running on "+d.name:(result.id||result.task_id?"Request accepted by "+d.name+" · "+(result.id||result.task_id):"Operation accepted by "+d.name));
  if(selected()?.id===d.id)await refreshLive(true);
  return result;
+ }finally{S.busy=false;render()}
 }
 function storageDiskRows(data){
  return (Array.isArray(data.block_devices?.blockdevices)?data.block_devices.blockdevices:[]).filter(x=>x.type==="disk");

@@ -38,7 +38,8 @@ class Element {
   click(event={type:"click"}){const fn=this.listeners.get("click");if(fn)return fn(event)}
 }
 
-async function harness(devices=[],mappings=[],connected=true){
+async function harness(devices=[],mappings=[],connected=true,override=null){
+  const requests=[];
   const names=["main","device-rail","modal","modal-body","modal-title","modal-form",
     "modal-submit","toast","top-title","top-subtitle","btn-discover","btn-add",
     "appliance-switcher","topbar-presence","nav-management","device-navigation","workspace-switcher","device-nav-title","back-to-devices"];
@@ -58,7 +59,10 @@ async function harness(devices=[],mappings=[],connected=true){
   };
   const context={
     document, matchMedia:()=>({matches:true,addEventListener(){}}),
-    fetch:async path=>{
+    fetch:async (path,options)=>{
+      requests.push({path,body:options?.body?JSON.parse(options.body):null});
+      if(path==="/api/nas/manage")return {ok:true,json:async()=>({ok:true})};
+      if(path==="/api/nas/read"&&override)return {ok:true,json:async()=>({data:override})};
       if(path==="/api/state")return {ok:true,json:async()=>state};
       if(path==="/api/nas/read")return {ok:true,json:async()=>({
         data:{hostname:"nas1",data_usage:{used:104857600,available:943718400,percent:10},
@@ -72,7 +76,7 @@ async function harness(devices=[],mappings=[],connected=true){
   };
   runInNewContext(source,context,{filename:"app.js"});
   await new Promise(resolve=>setImmediate(resolve));
-  return {els,navigation,document};
+  return {els,navigation,document,requests};
 }
 
 function allText(node){
@@ -164,4 +168,30 @@ test("remembrance is an explicit per-device choice; preview cannot silently pers
  assert.ok(checkbox,"NAS sign-in must present a 'Keep me signed in' preference");
  assert.equal(checkbox.disabled,true,"no native OS keyring means this option must be disabled");
  assert.match(allText(els.get("#modal-body")),/securely save|securely saves|secure password storage/i);
+});
+
+function findButton(el,label){
+ if(!(el instanceof Element))return null;
+ if(el.tag==="button"&&el.textContent===label)return el;
+ for(const child of el.children){const found=findButton(child,label);if(found)return found}
+ return null;
+}
+test("RAID consistency action requires confirmation and targets selected NAS",async()=>{
+ const {els,navigation,requests}=await harness([{id:"nas1",name:"NAS One",url:"http://192.168.0.145"}],[],true,{
+  raid:[{name:"md127",level:"raid1",health:"healthy",members:["sda[0]","sdb[1]"]}],
+  block_devices:{blockdevices:[{type:"disk",name:"sda",size:1000000000},{type:"disk",name:"sdb",size:1000000000}]},smart_available:true,smart:[]
+ });
+ els.get("#device-rail").children[0].click();
+ navigation.find(n=>n.dataset.nav==="storage").click();
+ await new Promise(resolve=>setImmediate(resolve));
+ const root=els.get("#main");
+ assert.equal(findButton(root,"Create RAID1").disabled,true);
+ assert.equal(findButton(root,"Add replacement").disabled,true);
+ const check=findButton(root,"Check RAID consistency");
+ assert.ok(check&&!check.disabled);
+ check.click();
+ assert.equal(els.get("#modal").open,true);
+ assert.equal(requests.filter(x=>x.path==="/api/nas/manage").length,0);
+ await els.get("#modal-form").onsubmit({submitter:{value:"confirm"},preventDefault(){}});
+ assert.deepEqual(requests.filter(x=>x.path==="/api/nas/manage").map(x=>x.body),[{id:"nas1",operation:"raid-scrub"}]);
 });
