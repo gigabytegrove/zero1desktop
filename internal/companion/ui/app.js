@@ -66,8 +66,11 @@ function table(head,rows){
  const bodyRows=rows.map(row=>node("tr",{},...row.map(cell=>node("td",{},cell))));
  return node("table",{class:"list-table"},node("thead",{},headingRow),node("tbody",{},...bodyRows));
 }
+function iconNode(name,cls=""){
+ return node("span",{class:"z1-icon"+(cls?" "+cls:""),"data-icon":name,"aria-hidden":"true"});
+}
 function empty(symbol,title,description,action){
- return node("div",{class:"empty"},node("div",{class:"empty-symbol",text:symbol,"aria-hidden":"true"}),
+ return node("div",{class:"empty"},node("div",{class:"empty-symbol"},iconNode(symbol)),
   node("h2",{text:title}),node("p",{text:description}),action);
 }
 function field(label,id,placeholder,value="",type="text"){
@@ -125,7 +128,7 @@ function homePage(){
  const root=node("div",{class:"overview-shell"});
  if(!d){
   root.append(heading("Your NAS workspace","Keep your Zero1Local appliances, files and shared drives together."),
-   empty("▣","No appliance connected","Find a Zero1Local NAS on your network, or add one directly by its management address.",
+   empty("desktop","No appliance connected","Find a Zero1Local NAS on your network, or add one directly by its management address.",
     node("div",{class:"empty-actions"},button("Find appliances",discover,"btn btn-primary"),
      button("Add by address",()=>addDialog(),"btn btn-quiet"))));
   return root;
@@ -165,15 +168,15 @@ function homePage(){
    node("p",{class:"muted",text:"Common tasks stay in the desktop. Use the full console for advanced administration."}),
    node("div",{class:"workspace-task-list"},
     ...[
-     ["▦","Browse files","Open shared folders and manage files",()=>switchView("files")],
-     ["▤","Connect shared folders","Review SMB/NFS exports and map a drive",()=>switchView("shares")],
-     ["◫","Check storage","RAID, disk usage and SMART information",()=>switchView("storage")],
-     ["≡","View NAS tasks","Background work, jobs and notifications",()=>switchView("tasks")]
+     ["files","Browse files","Open shared folders and manage files",()=>switchView("files")],
+     ["shares","Connect shared folders","Review SMB/NFS exports and map a drive",()=>switchView("shares")],
+     ["storage","Check storage","RAID, disk usage and SMART information",()=>switchView("storage")],
+     ["tasks","View NAS tasks","Background work, jobs and notifications",()=>switchView("tasks")]
     ].map(([symbol,title,desc,handler])=>
      node("button",{class:"workspace-task",type:"button",onClick:handler},
-      node("span",{class:"workspace-task-symbol",text:symbol,"aria-hidden":"true"}),
+      node("span",{class:"workspace-task-symbol"},iconNode(symbol)),
       node("span",{class:"workspace-task-copy"},node("strong",{text:title}),node("small",{text:desc})),
-      node("span",{class:"workspace-task-chevron",text:"›","aria-hidden":"true"})
+      iconNode("chevron","workspace-task-chevron")
      ))
    )
   ),
@@ -212,7 +215,7 @@ function devicesPage(){
     const session=S.sessions[d.id];
     return node("section",{class:"appliance-directory-row"},
      node("div",{class:"appliance-directory-identity"},
-      node("span",{class:"connection-dot "+(session?"connected":"disconnected"),"aria-hidden":"true"}),
+      node("span",{class:"appliance-device-icon"},iconNode("desktop"),node("span",{class:"connection-dot "+(session?"connected":"disconnected"),"aria-hidden":"true"})),
       node("div",{},node("h2",{text:d.name}),node("p",{class:"path",text:d.url}),
        node("small",{text:"Zero1Local "+(d.version||"version unknown")}))
      ),
@@ -232,7 +235,7 @@ function devicesPage(){
     );
    })
   ));
- }else root.append(empty("▣","No appliances registered",
+ }else root.append(empty("desktop","No appliances registered",
   "Discover a NAS on your local network or enter its management address to sign in.",
   button("Add appliance",()=>addDialog(),"btn btn-primary")));
  if(S.scan.length){
@@ -245,7 +248,7 @@ function devicesPage(){
 function sharesPage(){
  const d=selected(),root=node("div",{},heading("Shares & access","Map shares using operating-system clients; the NAS always controls access."));
  if(!d){
-  root.append(empty("▤","Choose an appliance","Save or select a NAS to connect its shares.",button("My appliances",()=>{S.view="devices";render()},"btn btn-primary")));
+  root.append(empty("shares","Choose an appliance","Save or select a NAS to connect its shares.",button("My appliances",()=>{S.view="devices";render()},"btn btn-primary")));
   return root;
  }
  const host=new URL(d.url).hostname;
@@ -342,7 +345,7 @@ function mountsPage(){
  const mappings=S.settings.mappings.filter(m=>m.deviceId===d.id);
  const root=node("div",{class:"device-mappings"},heading(d.name+" · Mapped drives",
   "Drive mappings associated only with this NAS. Your operating system handles share authentication."));
- if(!mappings.length)root.append(empty("⌘","No drives mapped from "+d.name,
+ if(!mappings.length)root.append(empty("disks","No drives mapped from "+d.name,
   "Open Shared folders to connect an SMB or NFS export from this NAS.",
   button("Connect a share",()=>switchView("shares"),"btn btn-primary")));
  else root.append(section("Saved mappings from "+d.name,table(["Drive or folder","Share","Reconnect","Connection","Action"],
@@ -653,7 +656,7 @@ async function refreshLive(force=true){
  }
 }
 function liveEmpty(d,message="Sign in to load management information"){
- return node("div",{},connectionBanner(d),empty("▣","NAS connection required",message,
+ return node("div",{},connectionBanner(d),empty("desktop","NAS connection required",message,
   button("Sign in to NAS",()=>credentialDialog(d.id),"btn btn-primary")));
 }
 function liveToolbar(d,key,action=()=>refreshLive()){
@@ -767,7 +770,7 @@ function managementOverview(view,data){
 }
 function managementPage(view){
  const d=selected(),meta=managedViews[view],root=node("div",{class:"management-view"},heading(meta.title,meta.description));
- if(!d){root.append(empty("▣","Select an appliance","Choose a NAS to view management information.",button("My appliances",()=>switchView("devices"),"btn btn-primary")));return root}
+ if(!d){root.append(empty("desktop","Select an appliance","Choose a NAS to view management information.",button("My appliances",()=>switchView("devices"),"btn btn-primary")));return root}
  if(!sessionFor(d)){root.append(liveEmpty(d));return root}
  const key=liveKey(d,meta.resource),data=S.live[key];
  root.append(liveToolbar(d,key));
@@ -795,7 +798,7 @@ function managementPage(view){
 }
 function fileManagerPage(){
  const d=selected(),root=node("div",{},heading("File manager","Browse real NAS shared folders without exposing system directories or desktop credentials."));
- if(!d){root.append(empty("▣","No NAS selected","Add a Zero1Local appliance to browse its shared folders.",button("Add appliance",()=>addDialog(),"btn btn-primary")));return root}
+ if(!d){root.append(empty("desktop","No NAS selected","Add a Zero1Local appliance to browse its shared folders.",button("Add appliance",()=>addDialog(),"btn btn-primary")));return root}
  if(!sessionFor(d)){root.append(liveEmpty(d));return root}
  if(S.fileLocation.id!==d.id)S.fileLocation={id:d.id,share:"",rel:""};
  const key=liveKey(d,"files"),data=S.live[key],location=S.fileLocation;
@@ -817,12 +820,12 @@ function fileManagerPage(){
   root.append(section("Shared folders",shares.length?
    node("div",{class:"share-location-list"},...shares.map(sh=>
     node("button",{type:"button",class:"share-location",onClick:()=>openFileLocation(d.id,sh.name,"")},
-     node("span",{class:"share-location-icon",text:"▦","aria-hidden":"true"}),
+     node("span",{class:"share-location-icon"},iconNode("folder")),
      node("span",{class:"share-location-copy"},node("strong",{text:sh.name||"Shared folder"}),
       node("small",{text:sh.network_available===false?"Local-only NAS folder":"Zero1Local shared folder"})),
      node("span",{class:"share-location-arrow",text:"Open ›","aria-hidden":"true"})
     )
-   )):empty("▣","No user shares found","Only folders exposed by Zero1Local's share inventory are shown.")));
+   )):empty("folder","No user shares found","Only folders exposed by Zero1Local's share inventory are shown.")));
  }else if(data?.scope==="share"){
   const entries=Array.isArray(data.entries)?data.entries:[];
   root.append(node("div",{class:"file-actions"},
@@ -831,7 +834,7 @@ function fileManagerPage(){
   ));
   root.append(section(location.share+" / "+(location.rel||""),
    entries.length?table(["Name","Size","Modified","Actions"],entries.map(item=>[
-    node("span",{class:"file-name",text:(item.directory?"📁 ":"📄 ")+item.name}),
+    node("span",{class:"file-name"},iconNode(item.directory?"folder":"file"),node("span",{text:item.name})),
     node("span",{text:item.directory?"Folder":formatBytes(item.size)}),
     node("span",{text:item.modified?new Date(item.modified).toLocaleString():"—"}),
     node("div",{class:"actions"},
@@ -841,7 +844,7 @@ function fileManagerPage(){
      button("Rename",()=>renameNASItem(d,item),"btn btn-quiet",S.busy||!data.writable),
      button("Recycle",()=>recycleNASItem(d,item),"btn btn-danger",S.busy||!data.writable)
     )
-   ])):empty("▣","This folder is empty","No files or directories were returned.")));
+   ])):empty("folder","This folder is empty","No files or directories were returned.")));
   if(location.rel)root.append(button("Back to parent",()=>openFileLocation(d.id,location.share,data.parent_relative_path||""),"btn btn-quiet"));
  }
  root.append(node("p",{class:"hint file-manager-footnote",text:"Zero1Local enforces file permissions. Bulk moves, sharing links, previews and permanent deletion remain in the full NAS console."}),
@@ -947,7 +950,7 @@ document.querySelector("#btn-discover").addEventListener("click",discover);
  document.querySelector("#appliance-switcher")?.addEventListener("change",e=>{if(e.target.value)choose(e.target.value)});
  document.querySelector("#back-to-devices")?.addEventListener("click",()=>switchView("devices"));
 reload().catch(e=>{
- main.replaceChildren(empty("!","Desktop service unavailable",e.message,
+ main.replaceChildren(empty("warning","Desktop service unavailable",e.message,
   button("Retry connection",()=>reload().catch(err=>flash(err.message||"Unable to reconnect")),"btn btn-primary",false)));
  flash(e.message);
 });

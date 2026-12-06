@@ -49,3 +49,7 @@ Reusable CSS token definitions are in [ui/zero1local-theme.css](../ui/zero1local
 3. Embedded NAS management UI is **not** styled by the desktop or rewritten; it retains its original appearance and authentication.
 4. Real logo assets embedded and verified; no generic/generated substitute.
 5. Do not call brand parity implemented until the Wails GUI actually renders and passes visual review on all three desktop operating systems.
+
+## Current visual parity correction
+
+Reference: Zero1Local source commit `70a155184f3b046a2466a760e2f4bcf9f1084550`. Desktop now uses its actual 24px outline SVG paths (1.8px stroke) for navigation, file rows, share locations, dashboard actions, empty states and appliance identity. Theme-specific original PNG assets replace the filtered logo. Current appliance color tokens supersede the earlier table above; desktop shell dimensions and device scoping remain unchanged. No new network requests, icon dependencies or API routes. Native visual acceptance remains required.
