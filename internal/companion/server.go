@@ -75,6 +75,7 @@ func(s *Server)Handler()http.Handler{
  m.HandleFunc("POST /api/nas/logout",s.disconnectNAS)
  m.HandleFunc("POST /api/nas/forget-credential",s.forgetNASCredentialAPI)
  m.HandleFunc("POST /api/nas/read",s.readNAS)
+ m.HandleFunc("POST /api/nas/manage",s.manageNAS)
  m.HandleFunc("POST /api/nas/file-action",s.nasFileAction)
  m.HandleFunc("POST /api/nas/download",s.downloadNASFile)
  m.HandleFunc("POST /api/nas/upload",s.uploadNASFile)

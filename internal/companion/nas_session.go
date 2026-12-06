@@ -55,6 +55,8 @@ var nasReadPaths = map[string]string{
 	"hardware":      "/api/hardware",
 	"storage":       "/api/storage",
 	"storageHealth": "/api/storage/health",
+	"raidStatus": "/api/storage/raid1/status",
+	"smartTests": "/api/storage/smart-tests",
 	"users":         "/api/users",
 	"groups":        "/api/groups",
 	"shares":        "/api/shares",

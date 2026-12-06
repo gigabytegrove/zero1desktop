@@ -733,7 +733,136 @@ function storageGauge(label,usage){
   )
  );
 }
+
+function manageConfirm(d,title,description,operation,args={},label="Continue"){
+ const content=node("div",{class:"form-stack"},node("p",{text:description}),node("p",{class:"hint",text:"Target appliance: "+d.name+" · "+d.url}),node("p",{class:"signin-error",id:"signin-error",role:"alert"}));
+ dialog(title,content,()=>runManagement(d,operation,args),label);
+}
+async function runManagement(d,operation,args={}){
+ if(selected()?.id!==d.id||!sessionFor(d))throw new Error("The selected appliance or session changed. Reopen this action.");
+ const result=await request("/api/nas/manage",{id:d.id,operation,...args});
+ for(const key of Object.keys(S.live))if(key.startsWith(d.id+":"))delete S.live[key];
+ flash(result.already_running?"Already running on "+d.name:(result.id||result.task_id?"Request accepted by "+d.name+" · "+(result.id||result.task_id):"Operation accepted by "+d.name));
+ if(selected()?.id===d.id)await refreshLive(true);
+ return result;
+}
+function storageDiskRows(data){
+ return (Array.isArray(data.block_devices?.blockdevices)?data.block_devices.blockdevices:[]).filter(x=>x.type==="disk");
+}
+function diskPath(d){return String(d.path||"/dev/"+d.name)}
+function diskUsed(d){
+ return !!(d.mountpoint||d.fstype||(Array.isArray(d.mountpoints)&&d.mountpoints.some(Boolean))||(Array.isArray(d.children)&&d.children.length));
+}
+function raidMemberPaths(data){
+ return new Set((Array.isArray(data.raid)?data.raid:[]).flatMap(a=>(a.members||[]).map(m=>"/dev/"+String(m).split("[")[0])));
+}
+function diskSelection(id,label,disks){
+ const select=node("select",{id,"aria-label":label},node("option",{value:"",text:"Choose a drive"}));
+ for(const disk of disks)select.append(node("option",{value:diskPath(disk),text:diskPath(disk)+" · "+(disk.model||disk.name)+" · "+formatBytes(disk.size)+(disk.serial?" · "+disk.serial:"")}));
+ return node("label",{class:"field",for:id},node("span",{text:label}),select);
+}
+function raidWizard(d,data,replaceDrive=false){
+ const members=raidMemberPaths(data);
+ const disks=storageDiskRows(data).filter(x=>/^\/dev\/sd[a-z]+$/.test(diskPath(x))&&!diskUsed(x)&&!members.has(diskPath(x)));
+ const phrase=replaceDrive?"ADD REPLACEMENT DRIVE":"ERASE BOTH DATA DRIVES";
+ const content=node("div",{class:"form-stack"},
+ node("p",{class:"warning",text:replaceDrive?"The selected replacement drive will be overwritten by RAID rebuild.":"This erases both selected data drives and creates RAID1 Main Storage. The NAS refuses mounted, system and existing RAID drives."}),
+ node("p",{class:"hint",text:"Target: "+d.name+" · "+d.url+". Verify the disk model and serial before proceeding."}),
+ diskSelection("raid-first",replaceDrive?"Replacement drive":"First data drive",disks),
+ replaceDrive?null:diskSelection("raid-second","Second data drive",disks),
+ field("Type exactly: "+phrase,"raid-confirm",phrase),
+ node("p",{class:"signin-error",id:"signin-error",role:"alert"}));
+ dialog(replaceDrive?"Add replacement drive":"Create RAID1 Main Storage",content,async()=>{
+  const a=content.querySelector("#raid-first").value,b=content.querySelector("#raid-second")?.value,ack=content.querySelector("#raid-confirm").value;
+  if(!a||(!replaceDrive&&(!b||a===b)))throw new Error("Select "+(replaceDrive?"an eligible drive":"two different eligible drives")+".");
+  if(ack!==phrase)throw new Error("Enter the exact confirmation phrase.");
+  await runManagement(d,replaceDrive?"raid-add":"raid-create",replaceDrive?{target:a,acknowledge:ack}:{devices:[a,b],acknowledge:ack});
+ },replaceDrive?"Add replacement":"Erase drives and create RAID1");
+}
+function liveStatusDialog(d,title,resource){
+ const content=node("div",{class:"form-stack"},node("p",{role:"status",text:"Loading status from "+d.name+"…"}));
+ dialog(title,content,async()=>{},"Close");
+ const load=async()=>{
+  try{
+   const response=await request("/api/nas/read",{id:d.id,resource});
+   if(!modal.open||!content.isConnected)return;
+   const data=response.data||{};
+   const entries=Array.isArray(data)?data:(Array.isArray(data.tests)?data.tests:null);
+   content.replaceChildren(entries?recordsTable(entries):node("dl",{class:"info-list"},...Object.entries(data).filter(([,v])=>v!==null).map(([k,v])=>infoLine(humanize(k),v))),button("Refresh status",load,"btn btn-quiet",false));
+  }catch(e){if(content.isConnected)content.replaceChildren(node("p",{role:"alert",text:e.message}),button("Retry",load,"btn btn-quiet",false))}
+ };
+ void load();
+}
+function storageControls(d,data){
+ const raid=Array.isArray(data.raid)?data.raid:[],members=raidMemberPaths(data),disks=storageDiskRows(data);
+ const candidates=disks.filter(x=>/^\/dev\/sd[a-z]+$/.test(diskPath(x))&&!diskUsed(x)&&!members.has(diskPath(x)));
+ const mainRaid=raid.find(x=>x.name==="md127"&&x.level==="raid1");
+ const actions=node("div",{class:"management-actions"},
+ button("Create RAID1",()=>raidWizard(d,data),"btn btn-primary",S.busy||raid.length>0||candidates.length<2),
+ button("Add replacement",()=>raidWizard(d,data,true),"btn btn-quiet",S.busy||!mainRaid||mainRaid.health!=="degraded"||!candidates.length),
+ button("Check RAID consistency",()=>manageConfirm(d,"Run RAID consistency check?","Reads and checks the existing mirror without formatting it.","raid-scrub",{},"Start check"),"btn btn-quiet",S.busy||!mainRaid),
+ button("RAID progress",()=>liveStatusDialog(d,"RAID consistency status","raidStatus"),"btn btn-quiet",S.busy),
+ button("SMART test progress",()=>liveStatusDialog(d,"Drive self-test status","smartTests"),"btn btn-quiet",S.busy));
+ const rows=disks.map(x=>{
+  const path=diskPath(x),smart=(data.smart||[]).find(s=>s.device===path),member=members.has(path);
+  return [primary(x.model||x.name,path+(x.serial?" · "+x.serial:"")),formatBytes(x.size),member?"RAID member":diskUsed(x)?"In use / contains data":"Unallocated",smart?.zero1_health||smart?.error||"Not reported",
+   node("div",{class:"management-actions"},
+   button("Short test",()=>manageConfirm(d,"Short SMART test",path+" will run a firmware self-test without erasing data.","smart-test",{target:path,action:"short"},"Start test"),"btn btn-quiet",S.busy||!member||!data.smart_available),
+   button("Long test",()=>manageConfirm(d,"Long SMART test",path+" will run an extended firmware self-test. This may take hours.","smart-test",{target:path,action:"long"},"Start test"),"btn btn-quiet",S.busy||!member||!data.smart_available))];
+ });
+ return section("Physical drives and storage operations",node("div",{class:"form-stack"},actions,
+ node("p",{class:"hint",text:"RAID creation is available only on Fresh Setup or Clean Takeover. SMART tests are limited to RAID members. The NAS performs final safety and permission checks."}),
+ rows.length?table(["Drive","Capacity","Usage","SMART health","Actions"],rows):node("p",{text:"No physical drives reported."})));
+}
+function containerLogs(d,c){
+ const content=node("div",{class:"form-stack"},node("p",{text:"Loading container logs…",role:"status"}));
+ dialog(c.name+" · Logs",content,async()=>{},"Close");
+ const load=async()=>{
+  try{const result=await request("/api/nas/manage",{id:d.id,operation:"container-logs",target:c.name});if(content.isConnected)content.replaceChildren(node("pre",{class:"management-log",text:result.log||"No log output."}),button("Refresh logs",load,"btn btn-quiet",false))}
+  catch(e){if(content.isConnected)content.replaceChildren(node("p",{role:"alert",text:e.message}),button("Retry",load,"btn btn-quiet",false))}
+ };
+ void load();
+}
+function dockerControls(d,data){
+ const list=Array.isArray(data.containers)?data.containers:[];
+ const active=data.service_active===true;
+ const pull=()=>{const content=node("div",{class:"form-stack"},field("Image reference","pull-image","ghcr.io/organization/image:tag"),node("p",{class:"signin-error",id:"signin-error",role:"alert"}));dialog("Pull container image",content,async()=>{const image=content.querySelector("#pull-image").value.trim();if(!image)throw new Error("Enter an image reference.");await runManagement(d,"image-pull",{target:image})},"Pull image")};
+ const rows=list.map(c=>[primary(c.name,c.image),c.status||c.state||"Unknown",dataValue(c.ports),node("div",{class:"management-actions"},...["start","stop","restart"].map(action=>button(humanize(action),()=>manageConfirm(d,humanize(action)+" "+c.name,"This changes the container on the selected NAS.","container-action",{target:c.name,action},humanize(action)),"btn btn-quiet",S.busy||!active||(action==="start"?c.state==="running":c.state!=="running"))),button("Logs",()=>containerLogs(d,c),"btn btn-quiet",S.busy))]);
+ const imageRows=(Array.isArray(data.images)?data.images:[]).map(x=>[primary(x.name,x.id),dataValue(x.size),dataValue(x.created)]);
+ const jobs=Array.isArray(data.pull_jobs)?data.pull_jobs:[];
+ return node("div",{class:"data-blocks"},section("Container engine",node("div",{class:"form-stack"},node("p",{text:active?"Docker is running":data.installed?"Docker is stopped":"Docker is not installed"}),node("div",{class:"management-actions"},button("Pull image",pull,"btn btn-primary",S.busy||!active),button("Refresh containers",()=>refreshLive(true),"btn btn-quiet",S.busy)))),
+ section("Containers",rows.length?table(["Container","Status","Ports","Actions"],rows):node("p",{text:"No containers reported."})),
+ section("Images",imageRows.length?table(["Image","Size","Created"],imageRows):node("p",{text:"No local images reported."})),
+ section("Image pull jobs",jobs.length?table(["Image","Status","Detail"],jobs.map(j=>[j.image,j.status,node("pre",{class:"management-log",text:j.error||j.output||""})])):node("p",{text:"No recent image pulls."})),
+ section("Networks",recordsTable(data.networks||[])),section("Volumes",recordsTable(data.volumes||[])));
+}
+function serviceControls(d,data){
+ const rows=(data.services||[]).map(s=>{
+  const permitted=(s.manageable===true||s.manageable==="true")&&s.protected!==true&&s.protected!=="true";
+  return [primary(s.unit,s.description||s.category||""),dataValue(s.active),dataValue(s.enabled),
+   permitted?node("div",{class:"management-actions"},...["start","stop","restart","enable","disable"].map(action=>button(humanize(action),()=>manageConfirm(d,humanize(action)+" "+s.unit,"Changes the NAS service state or startup policy.","service-action",{target:s.unit,action},humanize(action)),"btn btn-quiet",S.busy))):node("small",{text:s.protection_reason||"Not manageable"})];
+ });
+ return section("NAS services",rows.length?table(["Service","State","Startup","Actions"],rows):node("p",{text:"No services reported."}));
+}
+function taskControls(d,data){
+ const rows=(data.tasks||[]).map(t=>{
+ const actions=[],state=String(t.status||"");
+ if(t.controllable){
+  if(t.can_pause)actions.push(state==="paused"?"resume":"pause");
+  if(t.can_stop)actions.push("stop");
+  if(t.can_cancel)actions.push("cancel");
+ }
+ const done=["completed","failed","cancelled","canceled","stopped"].includes(state);
+ return [primary(t.title||t.id,t.detail||""),state,dataValue(t.progress),node("div",{class:"management-actions"},...actions.map(action=>button(humanize(action),()=>manageConfirm(d,humanize(action)+" task","Changes this task on "+d.name+".","task-control",{target:t.id,action},humanize(action)),"btn btn-quiet",S.busy)),done?button("Dismiss",()=>manageConfirm(d,"Dismiss finished task","Removes the finished task from the task list.","task-dismiss",{target:t.id},"Dismiss"),"btn btn-quiet",S.busy):null)];
+ });
+ return section("Task center",rows.length?table(["Task","Status","Progress (%)","Actions"],rows):node("p",{text:"No tasks reported."}));
+}
+
 function managementOverview(view,data){
+ const d=selected();
+ if(view==="docker")return dockerControls(d,data);
+ if(view==="services")return serviceControls(d,data);
+ if(view==="tasks")return taskControls(d,data);
  if(view==="storage"){
   const usages=[storageGauge("Main storage · /disk0",data.data_usage),storageGauge("System volume · /",data.root_usage)].filter(Boolean);
   const status=node("div",{class:"system-summary"},
@@ -751,6 +880,7 @@ function managementOverview(view,data){
   }
   const smart=Array.isArray(data.smart)?data.smart:[];
   if(smart.length)root.append(section("Disk health and SMART",recordsTable(smart)));
+  root.append(storageControls(d,data));
   return root;
  }
  if(view==="system"){
@@ -792,7 +922,7 @@ function managementPage(view){
     ...summary.map(([k,v])=>infoLine(humanize(k),v)))));
    if(!items.length&&!summary.length)root.append(node("div",{class:"quiet-empty",text:"No additional data was reported by the NAS."}));
   }
-  root.append(node("p",{class:"hint management-footer",text:"Live, read-only NAS data. Administrative changes remain in the original secure NAS console."}));
+  root.append(node("p",{class:"hint management-footer",text:["storage","docker","services","tasks"].includes(view)?"Changes use authenticated Zero1Local operations on this appliance. Refresh to check background progress.":"This section currently displays live NAS data. Additional controls are available in the full NAS console."}));
  }
  return root;
 }

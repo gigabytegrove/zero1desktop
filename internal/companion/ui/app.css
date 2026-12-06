@@ -445,3 +445,6 @@ dialog::backdrop{background:#071a3880}
 .file-name>span:last-child{min-width:0;overflow-wrap:anywhere}
 @media(forced-colors:active){.z1-icon{color:CanvasText}.app-nav-item.active .z1-icon{color:HighlightText}}
 @media(prefers-reduced-motion:reduce){.app-nav-item,.workspace-task,.share-location{transition:none}}
+
+/* Native appliance operations */
+.management-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.management-actions .btn{white-space:nowrap}.management-log{white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;margin:0;padding:12px;background:var(--surface-soft);border:1px solid var(--line);border-radius:6px}.management-view .form-stack{display:flex;flex-direction:column;gap:12px}.management-view .list-table td{vertical-align:top}.management-view .list-table td:last-child{min-width:180px}#modal-body .form-stack{display:flex;flex-direction:column;gap:12px}#modal-body select{width:100%;padding:9px;color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:6px}
