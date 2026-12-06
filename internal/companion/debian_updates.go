@@ -20,10 +20,10 @@ import (
 	"time"
 )
 
-const releaseAPI = "https://api.github.com/repos/gigabytegrove/zero1local-desktop/releases?per_page=30"
+const releaseAPI = "https://api.github.com/repos/gigabytegrove/zero1desktop/releases?per_page=30"
 const debianAssetLimit int64 = 256 << 20
 
-var debianAssetPattern = regexp.MustCompile(`^Zero1Local-Desktop-[0-9a-f]{12}-linux-amd64\.deb$`)
+var debianAssetPattern = regexp.MustCompile(`^Zero1Desktop-[0-9a-f]{12}-linux-amd64\.deb$`)
 var versionTagPattern = regexp.MustCompile(`^v?(\d+)\.(\d+)\.(\d+)(?:-(alpha|beta|rc)\.(\d+))?$`)
 
 type releaseAsset struct {
@@ -127,7 +127,7 @@ func downloadReleaseBody(ctx context.Context, client *http.Client, urlString str
 		return nil, err
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "Zero1Local-Desktop-Updater")
+	req.Header.Set("User-Agent", "Zero1Desktop-Updater")
 	resp, err := client.Do(req)
 	if err != nil {
 		return nil, err
@@ -218,7 +218,7 @@ func findUpdateRelease(ctx context.Context, installed, mode string) (releaseSele
 		return releaseSelection{}, false, err
 	}
 	request.Header.Set("Accept", "application/vnd.github+json")
-	request.Header.Set("User-Agent", "Zero1Local-Desktop-Updater")
+	request.Header.Set("User-Agent", "Zero1Desktop-Updater")
 	response, err := client.Do(request)
 	if err != nil {
 		return releaseSelection{}, false, err
@@ -269,7 +269,7 @@ func chooseUpdateRelease(releases []publicRelease, installed, mode string) (rele
 			// The Debian package embeds the exact source revision in its asset name.
 			// We accept only the single matching .deb in a release.
 		} else if strings.HasPrefix(mode, "portable-") {
-			want = "Zero1Local-Desktop-Updater-" + strings.TrimPrefix(mode, "portable-")
+			want = "Zero1Desktop-Updater-" + strings.TrimPrefix(mode, "portable-")
 			if strings.HasPrefix(mode, "portable-windows-") || strings.HasPrefix(mode, "portable-darwin-") {
 				want += ".zip"
 			} else {
@@ -353,7 +353,7 @@ func downloadVerifiedDebianWithClient(ctx context.Context, selected releaseSelec
 		cleanup()
 		return "", func() {}, err
 	}
-	request.Header.Set("User-Agent", "Zero1Local-Desktop-Updater")
+	request.Header.Set("User-Agent", "Zero1Desktop-Updater")
 	response, err := client.Do(request)
 	if err != nil {
 		output.Close()

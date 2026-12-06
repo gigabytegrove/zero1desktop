@@ -54,3 +54,8 @@ func TestUnverifiedPackageIsNeverInstalled(t *testing.T) {
 		t.Fatal("unverified package content was accepted")
 	}
 }
+
+func TestCanonicalDebianAssetIdentity(t *testing.T) {
+ version,err:=expectedDebianPackageVersion("0.1.0-beta.12","Zero1Desktop-123456789abc-linux-amd64.deb")
+ if err!=nil||version!="0.1.0~beta12+git123456789abc" {t.Fatalf("unexpected canonical package version %q: %v",version,err)}
+}

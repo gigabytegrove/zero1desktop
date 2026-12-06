@@ -16,14 +16,14 @@ import (
 )
 
 const (
-	updateRepository = "gigabytegrove/zero1local-desktop"
+	updateRepository = "gigabytegrove/zero1desktop"
 	updateChannel = "beta"
 )
 
 // currentVersion is set to the release's version (without v) by -ldflags.
 // Always update this fallback with each source release; a fresh dev build
 // otherwise risks reporting a version different from its actual code.
-var currentVersion = "0.1.0-beta.11"
+var currentVersion = "0.1.0-beta.12"
 
 // updateArtifactName is intentionally strict. The GitHub release also carries
 // .deb installers and user-facing ZIPs, neither of which should be passed to
@@ -31,13 +31,13 @@ var currentVersion = "0.1.0-beta.11"
 func updateArtifactName(goos, goarch string) string {
 	switch {
 	case goos == "windows" && goarch == "amd64":
-		return "Zero1Local-Desktop-Updater-windows-amd64.zip"
+		return "Zero1Desktop-Updater-windows-amd64.zip"
 	case goos == "linux" && goarch == "amd64":
-		return "Zero1Local-Desktop-Updater-linux-amd64.tar.gz"
+		return "Zero1Desktop-Updater-linux-amd64.tar.gz"
 	case goos == "darwin" && goarch == "amd64":
-		return "Zero1Local-Desktop-Updater-darwin-amd64.zip"
+		return "Zero1Desktop-Updater-darwin-amd64.zip"
 	case goos == "darwin" && goarch == "arm64":
-		return "Zero1Local-Desktop-Updater-darwin-arm64.zip"
+		return "Zero1Desktop-Updater-darwin-arm64.zip"
 	}
 	return ""
 }

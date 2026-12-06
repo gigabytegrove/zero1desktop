@@ -37,7 +37,7 @@ func TestReleaseVersions(t *testing.T) {
 
 func TestReleaseChecksumParser(t *testing.T) {
 	digest := strings.Repeat("a", 64)
-	got, err := digestForAsset(digest+"  Zero1Local-Desktop-abcdef012345-linux-amd64.deb\n", "Zero1Local-Desktop-abcdef012345-linux-amd64.deb")
+	got, err := digestForAsset(digest+"  Zero1Desktop-abcdef012345-linux-amd64.deb\n", "Zero1Desktop-abcdef012345-linux-amd64.deb")
 	if err != nil || hex.EncodeToString(got) != digest {
 		t.Fatalf("valid checksum rejected: %v", err)
 	}
@@ -51,8 +51,8 @@ func TestReleaseSelection(t *testing.T) {
 		r := publicRelease{TagName: version}
 		if assets {
 			r.Assets = []releaseAsset{
-				{Name: "Zero1Local-Desktop-abcdef012345-linux-amd64.deb", Size: 20, URL: "https://github.com/gigabytegrove/zero1local-desktop/releases/download/" + version + "/test.deb"},
-				{Name: "SHA256SUMS", Size: 120, URL: "https://github.com/gigabytegrove/zero1local-desktop/releases/download/" + version + "/SHA256SUMS"},
+				{Name: "Zero1Desktop-abcdef012345-linux-amd64.deb", Size: 20, URL: "https://github.com/gigabytegrove/zero1desktop/releases/download/" + version + "/test.deb"},
+				{Name: "SHA256SUMS", Size: 120, URL: "https://github.com/gigabytegrove/zero1desktop/releases/download/" + version + "/SHA256SUMS"},
 			}
 		}
 		return r
@@ -90,15 +90,15 @@ func TestCompatibleReleaseSelectionForDebianAndWindows(t *testing.T) {
 		release := publicRelease{TagName: tag}
 		for _, name := range assets {
 			release.Assets = append(release.Assets, releaseAsset{
-				Name: name, Size: 32, URL: "https://github.com/gigabytegrove/zero1local-desktop/releases/download/" + tag + "/" + name,
+				Name: name, Size: 32, URL: "https://github.com/gigabytegrove/zero1desktop/releases/download/" + tag + "/" + name,
 			})
 		}
 		return release
 	}
-	latestDeb := "Zero1Local-Desktop-123456789abc-linux-amd64.deb"
+	latestDeb := "Zero1Desktop-123456789abc-linux-amd64.deb"
 	releases := []publicRelease{
 		makeRelease("v0.1.0-beta.7", "SHA256SUMS", latestDeb,
-			"Zero1Local-Desktop-Updater-windows-amd64.zip"),
+			"Zero1Desktop-Updater-windows-amd64.zip"),
 		makeRelease("v0.1.0-beta.8", "SHA256SUMS"), // Ignore incomplete release.
 		makeRelease("v0.1.0-beta.6", "SHA256SUMS", latestDeb),
 		makeRelease("v0.1.0-alpha.9", "SHA256SUMS", latestDeb),
@@ -108,7 +108,7 @@ func TestCompatibleReleaseSelectionForDebianAndWindows(t *testing.T) {
 		t.Fatalf("unexpected compatible Debian release: %+v, %v %v", deb, found, err)
 	}
 	win, found, err := chooseUpdateRelease(releases, "0.1.0-beta.6", "portable-windows-amd64")
-	if err != nil || !found || win.asset.Name != "Zero1Local-Desktop-Updater-windows-amd64.zip" {
+	if err != nil || !found || win.asset.Name != "Zero1Desktop-Updater-windows-amd64.zip" {
 		t.Fatalf("unexpected compatible Windows updater: %+v %v %v", win, found, err)
 	}
 	if _, found, err = chooseUpdateRelease(releases, "0.1.0-beta.7", "portable-windows-amd64"); err != nil || found {
@@ -117,7 +117,7 @@ func TestCompatibleReleaseSelectionForDebianAndWindows(t *testing.T) {
 }
 func TestVerifiedDebianDownloadStaysPrivateAndDetectsTampering(t *testing.T) {
 	contents := []byte("a synthetic Debian test package; it is never executed")
-	asset := "Zero1Local-Desktop-123456789abc-linux-amd64.deb"
+	asset := "Zero1Desktop-123456789abc-linux-amd64.deb"
 	digest := sha256.Sum256(contents)
 	manifest := fmt.Sprintf("%s  %s\n", hex.EncodeToString(digest[:]), asset)
 	selected := releaseSelection{release: publicRelease{TagName: "v0.1.0-beta.7"},
@@ -177,12 +177,12 @@ func TestVerifiedDebianDownloadStaysPrivateAndDetectsTampering(t *testing.T) {
 
 func TestDebianReleaseRejectsUnbuildableAssetNames(t *testing.T) {
 	const tag = "v0.1.0-beta.8"
-	assetURL := "https://github.com/gigabytegrove/zero1local-desktop/releases/download/" + tag + "/"
+	assetURL := "https://github.com/gigabytegrove/zero1desktop/releases/download/" + tag + "/"
 	cases := []string{
-		"Zero1Local-Desktop-not-a-commit-linux-amd64.deb",
-		"Zero1Local-Desktop-abcdef-linux-amd64.deb",
-		"Zero1Local-Desktop-ABCDEF012345-linux-amd64.deb",
-		"../Zero1Local-Desktop-abcdef012345-linux-amd64.deb",
+		"Zero1Desktop-not-a-commit-linux-amd64.deb",
+		"Zero1Desktop-abcdef-linux-amd64.deb",
+		"Zero1Desktop-ABCDEF012345-linux-amd64.deb",
+		"../Zero1Desktop-abcdef012345-linux-amd64.deb",
 	}
 	for _, name := range cases {
 		if debianAssetPattern.MatchString(name) {

@@ -1,4 +1,4 @@
-# Zero1Local Desktop release and update contract
+# Zero1Desktop release and update contract
 
 ## Artifact provenance
 
@@ -12,18 +12,18 @@ For each release publish **both** human installation packages and dedicated mach
 
 | Asset | Purpose |
 | --- | --- |
-| `Zero1Local-Desktop-<commit12>-linux-amd64.deb` | Debian package install/update |
-| `Zero1Local-Desktop-<commit12>-linux-amd64.tar.gz` | Human portable Linux archive |
-| `Zero1Local-Desktop-<commit12>-windows-amd64.zip` | Human portable Windows archive including README |
-| `Zero1Local-Desktop-Updater-linux-amd64.tar.gz` | **Exactly one** top-level Linux binary, `zero1local-desktop` |
-| `Zero1Local-Desktop-Updater-windows-amd64.zip` | **Exactly one** top-level Windows binary, `Zero1Local-Desktop.exe` |
+| `Zero1Desktop-<commit12>-linux-amd64.deb` | Debian package install/update |
+| `Zero1Desktop-<commit12>-linux-amd64.tar.gz` | Human portable Linux archive |
+| `Zero1Desktop-<commit12>-windows-amd64.zip` | Human portable Windows archive including README |
+| `Zero1Desktop-Updater-linux-amd64.tar.gz` | **Exactly one** top-level Linux binary, `zero1desktop` |
+| `Zero1Desktop-Updater-windows-amd64.zip` | **Exactly one** top-level Windows binary, `Zero1Desktop.exe` |
 | `SHA256SUMS` | SHA-256 for every binary and package asset above |
 
 The Wails updater explicitly selects only the exact `-Updater-` names for the running platform; never rename them, introduce a second top-level file, or select `.deb` for Wails binary replacement. Archives with two entries are rejected by Wails.
 
 The GitHub Releases provider uses `Prerelease: true` for the beta channel. Version tags must be semver: `v0.1.0-beta.1`, `v0.1.0-beta.2` and onward. Update version code at every release.
 
-For macOS, add `Zero1Local-Desktop-Updater-darwin-amd64.zip` and `Zero1Local-Desktop-Updater-darwin-arm64.zip` **only after** packaging actual single-top-level signed/notarized `.app` bundles on an appropriate platform. Do not manufacture fake macOS binaries.
+For macOS, add `Zero1Desktop-Updater-darwin-amd64.zip` and `Zero1Desktop-Updater-darwin-arm64.zip` **only after** packaging actual single-top-level signed/notarized `.app` bundles on an appropriate platform. Do not manufacture fake macOS binaries.
 
 ## Release gate
 
@@ -105,3 +105,7 @@ and avoids pushing untested changes to `main`.
 On any build failure, **do not publish**, do not change the existing release,
 and show log lines beginning at the first test/compile stage rather than the
 last hundred APT setup lines. Keep the original production worktree intact.
+
+## Canonical repository transition (beta.12)
+
+Rename the existing repository in place to `gigabytegrove/zero1desktop`; never create a second repository or reuse the old name. The current release contains only canonical filenames. Historical releases and their asset checksums remain immutable. Existing beta.11 or earlier installations may need one manual upgrade because their release endpoint and asset matcher are fixed to old names. The Debian package identifier stays `zero1local-desktop` so dpkg upgrades in place. No settings or vault migration is performed.

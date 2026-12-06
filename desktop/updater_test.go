@@ -9,10 +9,10 @@ import (
 
 func TestUpdateAssetNames(t *testing.T) {
 	tests := []struct{ goos, goarch, want string }{
-		{"windows", "amd64", "Zero1Local-Desktop-Updater-windows-amd64.zip"},
-		{"linux", "amd64", "Zero1Local-Desktop-Updater-linux-amd64.tar.gz"},
-		{"darwin", "arm64", "Zero1Local-Desktop-Updater-darwin-arm64.zip"},
-		{"darwin", "amd64", "Zero1Local-Desktop-Updater-darwin-amd64.zip"},
+		{"windows", "amd64", "Zero1Desktop-Updater-windows-amd64.zip"},
+		{"linux", "amd64", "Zero1Desktop-Updater-linux-amd64.tar.gz"},
+		{"darwin", "arm64", "Zero1Desktop-Updater-darwin-arm64.zip"},
+		{"darwin", "amd64", "Zero1Desktop-Updater-darwin-amd64.zip"},
 		{"windows", "386", ""},
 		{"linux", "arm64", ""},
 	}

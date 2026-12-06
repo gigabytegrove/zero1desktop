@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-const publicReleasesURL = "https://github.com/gigabytegrove/zero1local-desktop/releases"
+const publicReleasesURL = "https://github.com/gigabytegrove/zero1desktop/releases"
 
 // UpdateStatus is safe for the loopback frontend: it never contains a download
 // credential, elevated command, or local package path.

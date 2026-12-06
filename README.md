@@ -128,4 +128,4 @@ This is a Gigabyte Grove project. No changes have been made to running Zero1Loca
 
 ## Desktop downloads
 
-Use [GitHub Releases](https://github.com/gigabytegrove/zero1local-desktop/releases) to install Zero1Desktop on Windows or Linux. Beginning with beta.11, the manual Windows ZIP, Linux DEB and Linux portable archives use the Zero1Desktop name. Historical updater and package identifiers remain compatible with existing installations. The Linux package also provides the `zero1desktop` command.
+Use [GitHub Releases](https://github.com/gigabytegrove/zero1desktop/releases) to install Zero1Desktop on Windows or Linux. Beginning with beta.12, all current release downloads and updater archives use the Zero1Desktop name. Install beta.12 manually once when upgrading from beta.11 or earlier; older update clients may reject the repository redirect or require legacy asset names. Existing settings and the internal Debian package identifier are preserved. The Linux package also provides the `zero1desktop` command.

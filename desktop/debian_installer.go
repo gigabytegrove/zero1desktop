@@ -35,7 +35,7 @@ func nativeDebianInstall() bool {
 	return err == nil && strings.TrimSpace(string(out)) == "install ok installed"
 }
 
-var sourceInDebAsset = regexp.MustCompile(`^Zero1Local-Desktop-([0-9a-f]{12})-linux-amd64\.deb$`)
+var sourceInDebAsset = regexp.MustCompile(`^(?:Zero1Desktop|Zero1Local-Desktop)-([0-9a-f]{12})-linux-amd64\.deb$`)
 var validReleaseVersion = regexp.MustCompile(`^(\d+\.\d+\.\d+)(?:-(alpha|beta|rc)\.(\d+))?$`)
 
 func expectedDebianPackageVersion(releaseVersion, assetName string) (string, error) {
