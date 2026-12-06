@@ -1,131 +1,195 @@
-# Zero1Desktop
+<p align="center">
+  <a href="https://github.com/gigabytegrove/zero1desktop">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/zero1desktop-logo-dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset="assets/zero1desktop-logo-light.svg">
+      <img src="assets/zero1desktop-logo-light.svg" alt="Zero1Desktop" width="520">
+    </picture>
+  </a>
+</p>
 
-A genuine Go/Wails native desktop companion for the existing Zero1Local NAS platform on Windows, Linux and macOS. The **original Zero1Local light/dark design**, icons and artwork are the design baseline—not a new or separately branded NAS dashboard.
+<h1 align="center">Zero1Desktop</h1>
 
-## Implemented in source
+<p align="center"><strong>Your NAS devices, files and storage — in one desktop workspace.</strong><br>
+Native Windows and Linux NAS management for Zero1Local appliances.</p>
 
-- Native Wails v3 desktop window with system tray (Open, Hide, Quit); closing the window hides the workspace, leaving the companion running.
-- Exact original Zero1Local light/dark PNG logo assets copied from the Zero1Local source repository.
-- Desktop application shell with 232px left navigation rail, 60px topbar, familiar Zero1Local blue palette, light/dark/system theme setting and responsive tables.
-- Current local LAN /24 discovery and manual appliance URLs; verifies the existing Zero1Local /healthz and /api/status service responses.
-- Multiple saved NAS endpoints, version information and explicit removal; permissions and original NAS software are unchanged.
-- Go localhost HTTP service with random local port, origin/host/token checks, restrictive CSP, small JSON limits and user-only preferences.
-- OS share mapping requests: Windows native SMB drive letter, Linux GVfs SMB, Linux NFSv3 using pkexec, and macOS Finder SMB URLs.
-- Administrator credential prompt when enrolling a NAS (username, password and optional TOTP). The device is saved **only after Zero1Local's real /api/login verifies the credentials**.
-- Independent, in-memory NAS sessions backed by HttpOnly cookies in the local Go service. Passwords and session cookies never go to settings.json or the webview.
-- Normal HTTPS certificate verification; explicit acknowledgement required before transmitting administrator credentials over HTTP.
-- Live NAS views: System, Storage, Network, Hardware, Docker, Tasks, Users & Groups, Services, Backups, Protection Plans, Notifications, and unified SMB/NFS Shared Folders.
-- Top-level File Manager restricted to real NAS shared folders, with authenticated navigation, create folder, upload, download, rename and Move to Recycle Bin. Large transfers are limited to 256 MiB.
-- Original authenticated NAS management console remains available in the system browser for administrative features not yet reproduced securely in the desktop.
+<!-- GIGABYTE GROVE REPOSITORY BADGES START -->
+<p align="center">
+  <a href="https://github.com/gigabytegrove/zero1desktop"><img alt="GitHub repository" src="https://img.shields.io/badge/GitHub-Repository-181717?logo=github&logoColor=white"></a>
+  <a href="https://github.com/gigabytegrove/zero1desktop/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/gigabytegrove/zero1desktop?style=flat&logo=github&label=Stars"></a>
+  <a href="https://github.com/gigabytegrove/zero1desktop/forks"><img alt="GitHub forks" src="https://img.shields.io/github/forks/gigabytegrove/zero1desktop?style=flat&logo=github&label=Forks"></a>
+  <a href="https://github.com/gigabytegrove/zero1desktop/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/gigabytegrove/zero1desktop?style=flat&logo=github&label=Issues"></a>
+  <a href="https://github.com/gigabytegrove/zero1desktop/releases"><img alt="Latest beta release" src="https://img.shields.io/github/v/release/gigabytegrove/zero1desktop?include_prereleases&style=flat&label=Release"></a>
+  <a href="https://paypal.me/gigabytegrove"><img alt="Donate via PayPal" src="https://img.shields.io/badge/Donate-PayPal-0070BA?logo=paypal&logoColor=white"></a>
+</p>
+<p align="center">
+  <a href="https://github.com/gigabytegrove/zero1desktop">Repository</a> · <a href="https://github.com/gigabytegrove/zero1desktop/stargazers">Stars</a> · <a href="https://github.com/gigabytegrove/zero1desktop/forks">Forks</a> · <a href="https://github.com/gigabytegrove/zero1desktop/issues">Issues</a> · <a href="https://github.com/gigabytegrove/zero1desktop/releases">Releases</a> · <a href="https://paypal.me/gigabytegrove">Donate via PayPal</a>
+</p>
+<!-- GIGABYTE GROVE REPOSITORY BADGES END -->
 
+<p align="center">
+  <a href="#installation">Install</a> · <a href="#features">Features</a> · <a href="#connecting-a-nas">Connect a NAS</a> · <a href="#software-updates">Updates</a> · <a href="#documentation">Documentation</a>
+</p>
 
-## Beta 5 desktop layout rework
-The November 12, 2026 user screencast was decoded and visually reviewed in full: **929 consecutive frames**, without sampling. Details and before/after acceptance criteria are recorded in [UI-VIDEO-AUDIT.md](docs/UI-VIDEO-AUDIT.md).
+Zero1Desktop brings your Zero1Local appliances together in a native desktop application. Browse shared files, connect network drives, inspect storage health, manage supported RAID operations, control Docker containers and services, and follow NAS tasks without opening a separate browser for every appliance.
 
-- Fixed the **[object PointerEvent]** text appearing in Add Appliance's address field by removing the browser-event/default-address coupling.
-- Added an always-visible appliance selector and sign-in status in the command header; NAS list moved ahead of secondary navigation.
-- Replaced the 17-item always-open side navigation with a grouped management disclosure.
-- Rebuilt Overview as an appliance-first command workspace with primary actions, connection identity, quick tasks and mapping summary.
-- Rebuilt My Appliances as an actionable device directory with status and direct sign-in/management controls.
-- Simplified File Manager's share list, removed literal **null** and eliminated duplicate initial Load/Loading UI.
-- Reordered shared-folder connection around verified SMB/NFS inventories before advanced manual mapping.
-- Added human-readable disk capacity meters, RAID health tables and opt-in raw diagnostics rather than dense JSON/mdstat blocks.
-- Kept existing Zero1Local light/dark source branding, session boundaries, update APIs, and NAS administration abilities unchanged.
+**Developed and released by [Gigabyte Grove](https://github.com/gigabytegrove).** Originally created by Brad Trammell.
 
-**Status:** Beta 5 has new source and regression tests; the native Windows/Linux release must still pass the build/test/package/release gate. End-to-end device UI acceptance is not implied by JavaScript parsing or Linux cross-compilation.
+## Current release
 
+**Latest published beta: [v0.1.0-beta.12](https://github.com/gigabytegrove/zero1desktop/releases/tag/v0.1.0-beta.12)** — December 6, 2026.
 
-## Beta 6 — NAS-scoped workspaces and remembered sign-in
+> [!IMPORTANT]
+> Zero1Desktop is currently in beta. Windows and Linux AMD64 builds have passed automated build and regression checks; live appliance operations, native Windows/Linux behavior and in-place updates still need broader testing. The application uses the NAS's existing permissions and supported operations.
 
-**My appliances is the landing screen.** Click an individual NAS to open its own Overview, File Manager, Shared Folders, Mapped Drives, and management sections. The NAS selector and full management navigation only appear inside a selected appliance workspace. Switching NAS devices clears the currently shown share selection. Mapped Drives lists only mappings belonging to the selected NAS.
+## Installation
 
-**Sign-in is a choice on each NAS, not a global password setting.** By default passwords remain memory-only and signing in lasts only for the current application session. Select **Keep me signed in to this NAS** to explicitly store that NAS's credentials and current (up to eight-hour) session cookie in the native operating-system vault. On startup the desktop first tries to resume the original NAS session using \`/api/session\` and then attempts password reauthentication if the cookie was revoked or expired. TOTP codes are never stored. If the NAS demands two-factor verification again, the user is asked to sign in; the desktop will never silently bypass MFA. Signing out erases the remembered vault entry; **Stop remembering** removes the credential while leaving the active session connected. Passwords and cookies do not enter \`settings.json\`, frontend state, logs, or GitHub.
+Download the appropriate package from [GitHub Releases](https://github.com/gigabytegrove/zero1desktop/releases). You do not need Go, Git, or a development environment to run a published build.
 
-**Each Windows SMB share has its own independent Reconnect option.** Windows handles persistent SMB mappings and any Windows credentials; these are unrelated to the NAS administrator account. Linux and macOS share auto-reconnect are not advertised as implemented: the respective desktop/system file manager controls their credentials and reconnection.
+| Platform | Download | Format |
+| --- | --- | --- |
+| Windows (64-bit) | [Download Windows](https://github.com/gigabytegrove/zero1desktop/releases/download/v0.1.0-beta.12/Zero1Desktop-012971bc8efc-windows-amd64.zip) | Portable ZIP |
+| Debian / Ubuntu (64-bit) | [Download Linux DEB](https://github.com/gigabytegrove/zero1desktop/releases/download/v0.1.0-beta.12/Zero1Desktop-012971bc8efc-linux-amd64.deb) | Installable package |
+| Linux (64-bit) | [Download Linux portable](https://github.com/gigabytegrove/zero1desktop/releases/download/v0.1.0-beta.12/Zero1Desktop-012971bc8efc-linux-amd64.tar.gz) | Portable archive |
 
-Native OS vaults: Windows Credential Manager, macOS Keychain, Linux Secret Service. If a vault is unavailable/locked, opt-in persistent sign-in fails clearly rather than silently saving plaintext. Linux Secret Service requires an available unlocked keyring. The original NAS server and its eight-hour session policy are unchanged.
+[Release notes](https://github.com/gigabytegrove/zero1desktop/releases/tag/v0.1.0-beta.12) · [SHA-256 checksums](https://github.com/gigabytegrove/zero1desktop/releases/download/v0.1.0-beta.12/SHA256SUMS) · [All releases](https://github.com/gigabytegrove/zero1desktop/releases)
 
-**Verification gate:** Node frontend regression suites, Go race and integration tests, Wails GTK tests/vet, cross-platform compilation, architecture checks, checksum verification and exact GitHub release assets. End-to-end native desktop tests and real NAS session/mount acceptance remain required before declaring stable.
+### Windows
 
-## Connecting an appliance
+1. Download and extract the Windows ZIP into a folder you can write to.
+2. Open `Zero1Desktop.exe`.
+3. If needed, install the Microsoft Edge WebView2 Runtime required by the native desktop application.
+4. Select **Add NAS** or **Scan network** to connect an appliance.
 
-1. Open **Add appliance**, enter its IP address or management hostname, then enter the NAS administrator username, password and optional six-digit TOTP code. Discovery candidates use the same sign-in process.
-2. A NAS using plain HTTP requires an explicit risk acknowledgement before a password is sent. Prefer the NAS's valid HTTPS address whenever available.
-3. The desktop verifies the account with Zero1Local, saves the appliance address and display name, and keeps the resulting NAS session **in memory only**. Restarting the app requires signing in again; passwords are not retained.
-4. Select your NAS to use File Manager and the management sections. Use **Sign out** to discard the session. **NAS console** opens the original browser administration UI, which maintains a separate login session.
-5. Share mapping still uses the operating system's SMB/NFS identity, not the NAS's web administrator password. A web login does not bypass share ACLs.
+The Windows release is portable; there is no MSI installer. Run it as your normal user.
 
-## Beta 7: built-in update lifecycle
+### Debian / Ubuntu
 
-- **Settings → Software updates → Check for updates** queries public GitHub Releases and shows either the latest compatible release, an up-to-date result, or a useful error. Checking does **not** install.
-- **Install update** appears only for a newer compatible release. The user confirms the update; Debian installs ask the OS for administrator authorization through PolicyKit. The app never handles the administrator password.
-- Linux `.deb` installs remain managed by Debian's APT/dpkg. Verified downloads go to a private temporary location, **not** `~/Downloads`. The installation stops if SHA-256, package metadata, architecture or installed source is inconsistent.
-- **Restart Desktop now** appears only after Debian's package manager has installed and verified the requested version. The restart helper waits for the old single-instance lock to clear.
-- The native Windows/Linux portable update path still uses Wails' official GitHub provider and dedicated checksum-verified single-entry updater archives.
-- **Installer prerequisites:** desktop Linux packages should depend on `pkexec` (PolicyKit graphical authorization) as well as GTK and WebKit. On systems without a running polkit authentication agent, a user-facing error is reported instead of silently attempting root installation.
-- Previous Beta 6 Debian binaries intentionally only downloaded a `.deb`. They require **one** traditional package upgrade to Beta 7; subsequent updates use the integrated installer.
-- No NAS firmware or server updates occur from the desktop updater.
-
-## GitHub Releases and built-in updates
-
-- **v0.1.0-beta.1 (bootstrap)** is built from commit `d18ab27f459b9151622d8031badf08263e3102b0`: Linux x64 .deb and portable .tar.gz, plus Windows x64 portable .zip. The owner has confirmed a successful Docker build and SHA-256 validation, but not native GUI/runtime acceptance. **These original binaries do not contain the updater.**
-- **v0.1.0-beta.2** contains the GitHub Releases updater. In native **Settings → Software updates**, choose **Check for updates**; a matching tray menu action is also present. Wails downloads only the platform's dedicated updater bundle and checks `SHA256SUMS` before presenting the restart/install action. It never installs updates on startup.
-- **v0.1.0-beta.7** replaces the download-only Debian workflow. Settings now checks compatible GitHub releases separately from installation, displays the detected version and result, and offers an explicit **Install update** action. Linux Debian installations stream the selected package into a private staging directory, verify size and SHA-256 against `SHA256SUMS`, validate package identity/version/architecture via `dpkg-deb`, then use PolicyKit graphical administrator authorization and APT to upgrade through Debian's package database. When APT confirms success, click **Restart Desktop now**. No manually downloaded `.deb` is required after upgrading to Beta 7. Portable Windows/Linux remain on the native Wails bundle installer, with Check separate from Install. **Existing Beta 6 Debian installs require one final one-time upgrade to Beta 7**, because their already-shipped updater cannot be changed retrospectively.
-- **v0.1.0-beta.3** corrects the broken desktop workspace loading screen and adds frontend smoke tests.
-- **v0.1.0-beta.4 (source ready for qualification)** adds credentialed onboarding and broader management/File Manager capabilities. Build and release require the full test gate below.
-- **macOS** updater support is implemented for future signed/notarized single-entry .app bundles, but no macOS release has been built.
-- **No native GUI update has yet been confirmed on actual target desktops.** SHA-256 supplied with a GitHub Release validates asset integrity against that release, not publisher signature authenticity.
-- Release asset names, bootstrap provenance and exact manual publishing procedure are documented in [RELEASING.md](docs/RELEASING.md).
-
-## Current limitations — not a production release
-
-- Linux amd64 and Windows amd64 binaries were built and published for Betas 1–3, but native desktop GUI, tray, share mapping, and credentialed NAS lifecycle acceptance on target computers remain incomplete. Beta 4 must pass its Go, frontend, native build and checksum checks before publication.
-- Zero1Local management opens in the **system browser**, not an embedded NAS-origin webview, until remote-origin isolation is verified. The original interface and all its authorized management features are available there.
-- Windows NFSv3 and macOS NFSv3 mount adapters remain unfinished. Existing NFS management must not be confused with SMB mapping.
-- macOS Finder receives SMB URL mount requests but the app does not yet prove that the OS completed the mount.
-- Administrator passwords and NAS session cookies are intentionally **not persisted**; per-appliance sign-in must be repeated after restart. Verified share mount auto-reconnection is not implemented. The app never weakens NAS permissions or filesystem access.
-- Hardware verification, shared credential-manager integration, signed macOS release, Windows installer and cryptographically signed update manifests remain open engineering milestones.
-
-## Local tests and preview
-
-Go 1.23+ for portable core:
+Run on your Linux desktop, not the NAS or a headless build server:
 
 ```bash
-node --check internal/companion/ui/app.js
-node --check internal/companion/ui/startup.js
-node --test tests/frontend-startup.test.mjs
-go test -race ./...
-go vet ./...
-go run ./cmd/z1l-preview
-go run ./cmd/z1l-discover -scan
+wget https://github.com/gigabytegrove/zero1desktop/releases/download/v0.1.0-beta.12/Zero1Desktop-012971bc8efc-linux-amd64.deb
+echo 'ec6d5b97e37a24c2d47852a1c66bbbdc5c4ea7f6ed100c9483f89bf397b6ff8b  Zero1Desktop-012971bc8efc-linux-amd64.deb' | sha256sum -c - &&
+sudo apt install ./Zero1Desktop-012971bc8efc-linux-amd64.deb
 ```
 
-The localhost preview prints its URL and can be opened in a browser on the **same desktop**. It shares the same secure Go service and frontend as the native Wails application. The preview has no system tray and cannot launch the console natively.
+Launch **Zero1Desktop** from your application menu, or run `zero1desktop` as your normal desktop user. The package uses GTK 3, WebKitGTK 4.1 and PolicyKit. A graphical desktop session is required.
 
-## Native desktop application (requires a connected OS builder)
+### Portable Linux
 
-Go **1.26.10** + Wails **v3.0.0**:
+Extract the TAR.GZ into a writable directory and launch `./zero1desktop` from that directory. The compatible GTK/WebKitGTK runtime and desktop session must already be available.
+
+### Upgrading from beta.11 or earlier
+
+Quit the running application using its tray menu and install beta.12 manually once. The repository was renamed in place to `gigabytegrove/zero1desktop`, and updater asset names changed. Older update clients may not recognize the new release. Existing Debian package identity, saved appliances, settings and native credential-vault identifiers are preserved. No NAS upgrade is performed by this desktop installation.
+
+## Features
+
+| Category | What Zero1Desktop provides |
+| --- | --- |
+| **Appliances** | Local network discovery, manual enrollment, independent sign-in and workspaces for multiple NAS devices |
+| **Files** | Shared-folder browsing, file uploads and downloads, folder creation, rename and Move to Recycle Bin |
+| **Network shares** | SMB/NFS inventory, Windows SMB drive mapping and reconnect options, Linux GVfs SMB and privileged NFSv3 mounting |
+| **Storage** | Physical disk inventory, capacity, RAID health, guarded RAID1 creation and replacement, consistency checks and SMART self-tests |
+| **Docker** | Container and image inventory, start/stop/restart, container logs, image pulls and pull-job status, network and volume inventory |
+| **Services** | Start, stop, restart, enable and disable supported manageable services |
+| **Tasks** | Task status, progress, pause/resume/stop/cancel where permitted, and dismissal of finished tasks |
+| **Monitoring** | System, network, hardware, users, backup, protection and notification views |
+| **Desktop** | Light/dark/system themes, system tray, optional native credential storage and built-in software updates |
+
+Availability depends on the connected NAS version, hardware, account permissions and supported server endpoints. Management sections without native mutation controls remain read-only; **Full NAS console** opens the appliance's original management interface in your system browser.
+
+### Storage safety
+
+RAID creation is limited to the NAS's Fresh Setup or Clean Takeover workflow, and requires two eligible disks and the exact destructive-operation confirmation. Replacement is available for supported degraded RAID1 arrays. SMART self-tests are limited to active RAID data drives. Zero1Local performs the final device and permission checks.
+
+> [!CAUTION]
+> Storage changes can erase data. Verify a separate backup before creating or modifying an array. Do not assume support for arbitrary RAID levels, partitioning or volume creation.
+
+## Connecting a NAS
+
+1. Open Zero1Desktop and select **Add NAS**, or use **Scan network** to discover appliances on your local network.
+2. Enter the NAS management address and administrator credentials, including the TOTP code if required.
+3. Prefer HTTPS with a trusted certificate. HTTP connections require explicit acknowledgement before credentials are transmitted.
+4. Optionally select **Keep me signed in to this NAS** to use your operating system's secure credential vault.
+5. Select the appliance to open its Overview, File Manager, Shared Folders, Mapped Drives and NAS management sections.
+
+Credentials and sessions are isolated by appliance. Network share authentication is independent from the NAS web administrator session, and the NAS continues to enforce share permissions.
+
+### Platform support
+
+| Platform | Current distribution and share support |
+| --- | --- |
+| Windows AMD64 | Published portable application; native SMB mapping and per-share reconnect |
+| Linux AMD64 | Published Debian package and portable application; GVfs SMB and NFSv3 with the appropriate client and authorization |
+| macOS | Source-level support and Finder SMB launch path only; no published or qualified macOS package |
+
+Windows and macOS NFS mounting, automatic Linux/macOS share reconnect, and signed macOS distribution are not currently delivered. See the [mounting guide](docs/MOUNTING.md).
+
+## Software updates
+
+Open **Settings → Software updates → Check for updates**. Checking for updates does not automatically install anything.
+
+Debian installations use checksum-verified downloads, package identity checks, administrator authorization through PolicyKit and the system package manager. Portable releases use their dedicated updater archives. The update process changes Zero1Desktop, not the NAS operating software.
+
+Published beta assets are verified against SHA-256 manifests. These are integrity checks, not independent publisher signatures. Signed production distribution remains an open milestone.
+
+## Privacy and security
+
+- NAS communication uses a separate authenticated session for each appliance.
+- Saved passwords and resumable session cookies are stored only with explicit opt-in through the native credential vault; otherwise sign-in is memory-only. TOTP codes are never stored.
+- The desktop service listens on loopback and checks local request origins, host and CSRF token.
+- Administrative operations use specific validated NAS API contracts, not arbitrary shell commands or a general-purpose proxy.
+- HTTPS certificate validation remains enabled. HTTP requires explicit acknowledgement.
+- File transfers through the desktop bridge are limited to 256 MiB per file.
+
+See [Security](docs/SECURITY.md) for the trust boundary. Do not expose NAS management services directly to the public Internet.
+
+## Documentation
+
+| Guide | Description |
+| --- | --- |
+| [Product identity](docs/PRODUCT-IDENTITY.md) | Product scope and naming compatibility |
+| [Architecture](docs/ARCHITECTURE.md) | Desktop service and NAS interaction |
+| [Share mounting](docs/MOUNTING.md) | Platform-specific SMB/NFS policies |
+| [Security](docs/SECURITY.md) | Authentication and security boundaries |
+| [Roadmap](docs/ROADMAP.md) | Development and acceptance milestones |
+| [Native build](desktop/README.md) | Development environment and platform builds |
+| [Release process](docs/RELEASING.md) | Packaging, verification and publication |
+| [Release history](https://github.com/gigabytegrove/zero1desktop/releases) | Published builds and release-specific changes |
+
+## Building from source
+
+Zero1Desktop uses Go 1.26.11 and Wails v3.0.0. The published builds are qualified on a dedicated build host.
+
+```bash
+git clone https://github.com/gigabytegrove/zero1desktop.git
+cd zero1desktop
+node --check internal/companion/ui/app.js
+node --check internal/companion/ui/startup.js
+node --test tests/*.test.mjs
+go mod verify
+go test -race -count=1 ./...
+go vet ./...
+```
+
+For native Linux builds, install the appropriate GTK 3 and WebKitGTK 4.1 development dependencies first, then run:
 
 ```bash
 cd desktop
-go mod download
-go build -trimpath -o zero1local-desktop .
-./zero1local-desktop
+CGO_ENABLED=1 go build -tags gtk3 -trimpath -o zero1desktop .
+./zero1desktop
 ```
 
-Build each platform with its required Wails WebView dependencies in a separate builder. No GitHub Actions are required. Compiling packages is not equivalent to completing target-OS runtime and on-NAS acceptance. Keep beta releases labeled as prereleases until those gates pass.
+The [native build guide](desktop/README.md) covers platform-specific requirements. Compiling the application does not replace target-OS and real-NAS testing.
 
-## Engineering references
+## Help and support
 
-- [First-party Zero1Local design](docs/BRAND.md)
-- [Product](docs/PRODUCT.md)
-- [Architecture and existing NAS API](docs/ARCHITECTURE.md)
-- [OS SMB/NFS mount policies](docs/MOUNTING.md)
-- [Security contract](docs/SECURITY.md)
-- [Roadmap and release gates](docs/ROADMAP.md)
+Report bugs and request features through [GitHub Issues](https://github.com/gigabytegrove/zero1desktop/issues). Include your Zero1Desktop version, operating system, NAS model and Zero1Local version, along with a description of the behavior. Remove passwords, session tokens and other private information from logs before posting.
 
-This is a Gigabyte Grove project. No changes have been made to running Zero1Local NAS appliances.
+Related project: [Zero1Local](https://github.com/gigabytegrove/zero1local) — the NAS management software that Zero1Desktop connects to.
 
-## Desktop downloads
-
-Use [GitHub Releases](https://github.com/gigabytegrove/zero1desktop/releases) to install Zero1Desktop on Windows or Linux. Beginning with beta.12, all current release downloads and updater archives use the Zero1Desktop name. Install beta.12 manually once when upgrading from beta.11 or earlier; older update clients may reject the repository redirect or require legacy asset names. Existing settings and the internal Debian package identifier are preserved. The Linux package also provides the `zero1desktop` command.
+<p align="center">
+  <strong>A Gigabyte Grove project.</strong><br>
+  <a href="https://github.com/gigabytegrove">Explore our projects</a> · <a href="https://paypal.me/gigabytegrove">Support development</a>
+</p>
